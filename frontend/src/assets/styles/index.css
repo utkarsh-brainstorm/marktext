@@ -213,18 +213,28 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
   background: transparent !important;
   caret-color: var(--editorColor);
 }
 
 body {
   position: fixed;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+  overflow: hidden;
 }
 
 .icon {
@@ -583,9 +593,9 @@ button.button-primary:not(.custom):focus,
 
 /* Math formula sizing and vertical placement - perfectly aligns baseline with text */
 .katex {
-  font-size: 1.18em !important;
-  line-height: normal !important;
-  vertical-align: baseline !important;
+  font-size: 1.15em !important;
+  line-height: 1 !important;
+  vertical-align: -0.1em !important;
 }
 
 .katex-display {
@@ -595,37 +605,39 @@ button.button-primary:not(.custom):focus,
   overflow-y: hidden;
 }
 
-/* Fix inline math sitting too high above normal text line */
+/* Fix inline math hovering above text line - make it sit flush on the baseline */
 .mu-math,
+.mu-hide.mu-math,
 span.mu-math {
-  display: inline-block !important;
-  vertical-align: -0.16em !important;
-  line-height: normal !important;
-}
-
-.mu-math > .mu-math-render {
-  display: inline-block !important;
+  display: inline !important;
   vertical-align: baseline !important;
-  overflow: visible !important;
-  line-height: normal !important;
+  line-height: inherit !important;
 }
 
-.mu-math > .mu-math-render .katex,
+.mu-math > .mu-math-render,
+.mu-hide.mu-math > .mu-math-render,
+span.mu-math-render {
+  display: inline !important;
+  overflow: visible !important;
+  vertical-align: baseline !important;
+  line-height: inherit !important;
+  max-width: none !important;
+}
+
+.mu-math .katex,
+.mu-math-render .katex,
 .mu-inline-math .katex,
 .mu-inline-rule .katex {
-  vertical-align: baseline !important;
   display: inline-block !important;
+  vertical-align: -0.1em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
 }
 
-.mu-hide.mu-math {
-  vertical-align: -0.16em !important;
-  line-height: normal !important;
-}
-
-.mu-hide.mu-math > .mu-math-render {
+.katex .katex-html,
+.katex .base {
+  display: inline-block !important;
   vertical-align: baseline !important;
-  overflow: visible !important;
-  line-height: normal !important;
 }
 
 .mu-math-block .mu-math-preview .katex-display {

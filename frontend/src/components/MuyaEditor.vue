@@ -549,9 +549,9 @@ defineExpose({
   }
 
   :deep(.katex) {
-    font-size: 1.18em !important;
-    line-height: normal !important;
-    vertical-align: baseline !important;
+    font-size: 1.15em !important;
+    line-height: 1 !important;
+    vertical-align: -0.1em !important;
   }
 
   :deep(.katex-display) {
@@ -566,34 +566,30 @@ defineExpose({
   }
 
   :deep(.mu-inline-math),
-  :deep(.mu-math) {
+  :deep(.mu-math),
+  :deep(.mu-hide.mu-math) {
+    font-size: 1.15em !important;
+    display: inline !important;
+    vertical-align: baseline !important;
+    line-height: inherit !important;
+  }
+
+  :deep(.mu-math > .mu-math-render),
+  :deep(.mu-hide.mu-math > .mu-math-render) {
+    display: inline !important;
+    vertical-align: baseline !important;
+    overflow: visible !important;
+    line-height: inherit !important;
+    max-width: none !important;
+  }
+
+  :deep(.mu-math-render .katex),
+  :deep(.mu-inline-math .katex) {
     font-size: 1.15em !important;
     display: inline-block !important;
-    vertical-align: -0.16em !important;
-    line-height: normal !important;
-  }
-
-  :deep(.mu-math > .mu-math-render) {
-    display: inline-block !important;
-    vertical-align: baseline !important;
-    overflow: visible !important;
-    line-height: normal !important;
-  }
-
-  :deep(.mu-math-render .katex) {
-    font-size: 1.18em !important;
-    vertical-align: baseline !important;
-  }
-
-  :deep(.mu-hide.mu-math) {
-    vertical-align: -0.16em !important;
-    line-height: normal !important;
-  }
-
-  :deep(.mu-hide.mu-math > .mu-math-render) {
-    vertical-align: baseline !important;
-    overflow: visible !important;
-    line-height: normal !important;
+    vertical-align: -0.1em !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
   }
 
   :deep(.mu-diagram) {
@@ -640,9 +636,9 @@ defineExpose({
 }
 
 :deep(.katex) {
-  font-size: 1.18em;
-  line-height: normal;
-  vertical-align: baseline !important;
+  font-size: 1.15em;
+  line-height: 1;
+  vertical-align: -0.1em !important;
 }
 
 :deep(.katex-display) {
@@ -653,16 +649,18 @@ defineExpose({
 }
 
 :deep(.mu-math),
-:deep(.mu-inline-math) {
-  display: inline-block !important;
-  vertical-align: -0.16em !important;
-  line-height: normal !important;
+:deep(.mu-inline-math),
+:deep(.mu-hide.mu-math) {
+  display: inline !important;
+  vertical-align: baseline !important;
+  line-height: inherit !important;
 }
 
-:deep(.mu-math > .mu-math-render) {
-  display: inline-block !important;
+:deep(.mu-math > .mu-math-render),
+:deep(.mu-hide.mu-math > .mu-math-render) {
+  display: inline !important;
   vertical-align: baseline !important;
   overflow: visible !important;
-  line-height: normal !important;
+  line-height: inherit !important;
 }
 </style>

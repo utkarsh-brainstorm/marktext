@@ -408,21 +408,29 @@ onBeforeUnmount(() => {
 .app-container {
   display: flex;
   flex-direction: column;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
   overflow: hidden;
   background-color: var(--editorBgColor, #ffffff);
   color: var(--editorColor, #333333);
   -webkit-text-size-adjust: 100% !important;
   text-size-adjust: 100% !important;
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .main-body {
   position: relative;
   display: flex;
   flex: 1;
-  height: calc(100vh - 40px);
-  width: 100vw;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
@@ -612,7 +620,9 @@ kbd {
 .is-android-app .main-body,
 @media (max-width: 768px) {
   .main-body {
-    height: calc(100vh - 38px);
+    flex: 1;
+    min-height: 0;
+    height: auto;
   }
   .editor-viewport {
     height: calc(100% - 32px);

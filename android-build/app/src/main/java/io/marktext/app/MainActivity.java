@@ -55,6 +55,10 @@ public class MainActivity extends Activity {
         // Create WebView with dark theme background
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1e1e1e"));
+        webView.setScrollBarStyle(android.view.View.SCROLLBARS_INSIDE_OVERLAY);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setFitsSystemWindows(true);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT

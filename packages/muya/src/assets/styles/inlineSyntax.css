@@ -232,11 +232,11 @@ del.mu-inline-diff-deletion {
 .mu-math {
     position: relative;
 
-    display: inline-block;
+    display: inline;
 
     color: var(--editor-color);
     font-family: monospace;
-    vertical-align: middle;
+    vertical-align: baseline;
 }
 
 .mu-math > .mu-math-render,
@@ -334,7 +334,7 @@ div .mu-math-error,
 /* Inline math */
 .mu-math > .mu-math-render .katex {
     white-space: nowrap;
-    vertical-align: middle;
+    vertical-align: baseline;
 }
 
 .mu-hide.mu-math.mu-display-math {
@@ -378,6 +378,9 @@ div .mu-math-error,
     box-shadow: none;
 
     user-select: auto;
+    overflow: visible;
+    display: inline;
+    vertical-align: baseline;
 }
 
 /* A formula that is not being edited sits in the flow, so the block around it —
