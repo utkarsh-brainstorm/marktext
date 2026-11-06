@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
-import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -20,12 +19,9 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.ViewGroup;
 import android.webkit.ConsoleMessage;
-import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -33,68 +29,28 @@ import android.widget.FrameLayout;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MarkTextApp";
     private static final int FILECHOOSER_RESULTCODE = 100;
-
-    private static File debugLogFile = null;
+    private static final int PERMISSION_REQ_CODE = 200;
 
     private WebView webView;
     private ValueCallback<Uri[]> uploadMessage;
     private AndroidStorageBridge storageBridge;
-    private LocalAssetServer localServer;
     private File workspaceDir;
-    private int serverPort = 0;
-
-    public static synchronized void logDebug(String msg) {
-        Log.i(TAG, msg);
-        if (debugLogFile != null) {
-            try (FileWriter fw = new FileWriter(debugLogFile, true)) {
-                String time = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date());
-                fw.write(time + " " + msg + "\n");
-            } catch (Exception ignored) {}
-        }
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Setup debug logging file in app-specific storage (zero permissions needed)
-        try {
-            File extFiles = getExternalFilesDir(null);
-            if (extFiles != null) {
-                debugLogFile = new File(extFiles, "marktext_debug.txt");
-            } else {
-                debugLogFile = new File(getFilesDir(), "marktext_debug.txt");
-            }
-        } catch (Exception ignored) {}
-
-        logDebug("MainActivity onCreate() starting");
+        // Zero permission prompt on startup!
+        // Start immediately with app storage, permission only requested on-demand in About dialog.
 
         // Initialize workspace
         workspaceDir = initWorkspace();
-        logDebug("Workspace initialized at: " + workspaceDir.getAbsolutePath());
-
-        // Start internal loopback HTTP server
-        try {
-            localServer = new LocalAssetServer(this);
-            serverPort = localServer.start();
-            logDebug("LocalAssetServer running on port " + serverPort);
-        } catch (Exception e) {
-            logDebug("CRITICAL: Failed to start LocalAssetServer: " + e.getMessage());
-        }
 
         // Create WebView with dark theme background
         webView = new WebView(this);
@@ -104,7 +60,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        // Configure WebSettings
+        // Configure WebSettings (Identical to working first release)
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -115,11 +71,11 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setTextZoom(100);
 
-        // Mobile viewport rendering inside Android WebView
+        // Crucial for mobile viewport rendering inside Android WebView
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
 
-        // Mobile User Agent string
+        // Ensure Mobile User Agent so responsive styles & scripts recognize phone viewport
         String defaultUa = settings.getUserAgentString();
         if (defaultUa != null && !defaultUa.contains("Mobile")) {
             settings.setUserAgentString(defaultUa + " Mobile");
@@ -129,18 +85,17 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         // Add JavaScript Interface
         storageBridge = new AndroidStorageBridge(this, workspaceDir);
         webView.addJavascriptInterface(storageBridge, "AndroidBridge");
 
-        // WebChromeClient for logs and file picker
+        // WebChromeClient for logs and file picker (*/* to never grey out .md files)
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage msg) {
-                String entry = "[JS " + msg.messageLevel() + "] " + msg.message() + " (" + msg.sourceId() + ":" + msg.lineNumber() + ")";
-                logDebug(entry);
+                Log.d(TAG, "[" + msg.messageLevel() + "] " + msg.message() + " (" + msg.sourceId() + ":" + msg.lineNumber() + ")");
                 return true;
             }
 
@@ -168,25 +123,11 @@ public class MainActivity extends Activity {
             }
         });
 
-        // WebViewClient to manage URL routing and prevent blank screens
+        // WebViewClient to keep internal assets in webview and open external links in browser
         webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return handleAssetIntercept(request.getUrl());
-            }
-
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
-                return handleAssetIntercept(Uri.parse(url));
-            }
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                String host = uri.getHost();
-                if ("127.0.0.1".equals(host) || "localhost".equals(host)) {
-                    return false;
-                }
                 String scheme = uri.getScheme();
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                     try {
@@ -197,67 +138,12 @@ public class MainActivity extends Activity {
                 }
                 return false;
             }
-
-            @Override
-            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                logDebug("SSL Error: " + error.toString() + " -> Proceeding anyway");
-                handler.proceed();
-            }
-
-            @Override
-            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-                logDebug("WebView Error (" + errorCode + "): " + description + " URL: " + failingUrl);
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    logDebug("WebView Error: " + error.getDescription() + " code: " + error.getErrorCode() + " URL: " + request.getUrl());
-                }
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                logDebug("onPageFinished: " + url);
-                // Verify page mounted
-                view.evaluateJavascript("console.log('MarkText native WebView page ready: ' + window.location.href);", null);
-            }
         });
 
         setContentView(webView);
 
-        // Load via reliable loopback HTTP server
-        String targetUrl = "http://127.0.0.1:" + serverPort + "/index.html";
-        logDebug("Loading target URL in WebView: " + targetUrl);
-        webView.loadUrl(targetUrl);
-    }
-
-    private WebResourceResponse handleAssetIntercept(Uri uri) {
-        if (uri == null) return null;
-        String host = uri.getHost();
-        if ("127.0.0.1".equals(host) || "localhost".equals(host)) {
-            String path = uri.getPath();
-            if (path == null || path.isEmpty() || "/".equals(path)) {
-                path = "index.html";
-            } else if (path.startsWith("/")) {
-                path = path.substring(1);
-            }
-
-            try {
-                InputStream is = getAssets().open(path);
-                String mime = LocalAssetServer.getMimeType(path);
-                String encoding = (mime.startsWith("text/") || mime.equals("application/javascript") || mime.equals("application/json")) ? "UTF-8" : null;
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Access-Control-Allow-Origin", "*");
-                headers.put("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-                headers.put("Access-Control-Allow-Headers", "*");
-                headers.put("Cache-Control", "no-cache");
-                return new WebResourceResponse(mime, encoding, 200, "OK", headers, is);
-            } catch (IOException notFound) {
-                // If not found in assets, let LocalAssetServer handle it via TCP
-            }
-        }
-        return null;
+        // Load the local HTML bundle directly via file:///android_asset (First Release Proven Architecture)
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
     public boolean hasFullStoragePermission() {
@@ -272,7 +158,7 @@ public class MainActivity extends Activity {
     private File initWorkspace() {
         File dir = null;
 
-        // If user has already granted full storage permission, use public Documents/MarkText
+        // 1. If full storage permission is granted, use public Documents/MarkText
         if (hasFullStoragePermission()) {
             try {
                 File docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
@@ -294,7 +180,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Default: use app external files dir (requires ZERO runtime permissions!)
+        // 2. Default: use app external files dir (zero permissions required on Android!)
         if (dir == null) {
             try {
                 File ext = getExternalFilesDir(null);
@@ -307,13 +193,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
-        // Fallback: internal storage (zero permissions)
+        // 3. Fallback to app internal storage
         if (dir == null) {
             dir = new File(getFilesDir(), "workspace");
             dir.mkdirs();
         }
 
-        // Seed welcome note if empty
+        // Seed with a welcome note if workspace has no files
         File[] existing = dir.listFiles();
         if (existing == null || existing.length == 0) {
             seedWelcomeDocument(dir);
@@ -334,7 +220,7 @@ public class MainActivity extends Activity {
                     + "- **Tables & Task Lists**:\n\n"
                     + "| Feature | Status | Notes |\n"
                     + "| :--- | :--- | :--- |\n"
-                    + "| Standalone APK | Supported | Native WebView & Loopback HTTP |\n"
+                    + "| Standalone APK | Supported | Native WebView |\n"
                     + "| Fast Offline Storage | Supported | Direct Disk Access |\n"
                     + "| High Performance | Optimized | Low RAM and Fast |\n\n"
                     + "- [x] Fast document tab switching\n"
@@ -399,9 +285,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (localServer != null) {
-            localServer.stop();
-        }
         if (webView != null) {
             webView.destroy();
         }
