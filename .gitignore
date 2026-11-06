@@ -1,0 +1,51 @@
+node_modules
+packages/*/node_modules
+dist
+out
+packages/*/out
+packages/*/dist
+.DS_Store
+.eslintcache
+*.log*
+.trae/
+.cursor/
+doc/
+temp/
+logs/
+test-results/
+playwright-report/
+.playwright-mcp/
+*.min.json
+.claude/settings.local.json
+.claude/
+.codex/
+.agents/
+.agent/
+
+# Python environment
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# Android build intermediates
+android-build/bin/
+android-build/obj/
+android-build/gen/
+android-build/app/src/main/assets/
+android-build/debug.keystore
+android-build/tools/android.jar
+android-build/tools/r8.jar
+*.idsig
+
+# Storage cache
+storage/recent_files.json
+storage/recovery/*
+storage/images/*
+!storage/recovery/.gitkeep
+!storage/images/.gitkeep
