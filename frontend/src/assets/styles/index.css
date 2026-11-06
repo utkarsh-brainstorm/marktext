@@ -99,6 +99,63 @@
   --notificationWarningBg: #ff8800;
   --notificationErrorColor: #ffffff;
   --notificationErrorBg: #ff6969;
+
+  /* App Frame & Responsive UI Variables */
+  --titleBarBgColor: var(--sideBarBgColor, #f8f9fa);
+  --titleBarTextColor: var(--sideBarColor, var(--editorColor, #333333));
+  --tabBarBgColor: var(--sideBarBgColor, #f0f2f5);
+  --tabTextColor: var(--sideBarTextColor, #666666);
+  --tabHoverBgColor: rgba(128, 128, 128, 0.12);
+  --tabActiveBgColor: var(--editorBgColor, #ffffff);
+  --tabActiveTextColor: var(--editorColor, #111111);
+  --sideBarNavBg: rgba(0, 0, 0, 0.05);
+  --borderColor: rgba(128, 128, 128, 0.2);
+  --cardBgColor: var(--sideBarBgColor, #f8f9fa);
+  --primaryColor: var(--themeColor, #409eff);
+}
+
+html.dark {
+  color-scheme: dark;
+  --titleBarBgColor: var(--sideBarBgColor, #21252b);
+  --titleBarTextColor: var(--sideBarTitleColor, var(--editorColor, #abb2bf));
+  --tabBarBgColor: #1b1e23;
+  --tabTextColor: #8b949e;
+  --tabHoverBgColor: rgba(255, 255, 255, 0.08);
+  --tabActiveBgColor: var(--editorBgColor, #282c34);
+  --tabActiveTextColor: var(--editorColor, #abb2bf);
+  --sideBarNavBg: #181a1f;
+  --sideBarBgColor: #21252b;
+  --borderColor: rgba(255, 255, 255, 0.12);
+  --iconColor: rgba(255, 255, 255, 0.7);
+  --cardBgColor: #21252b;
+  --el-bg-color: #21252b;
+  --el-bg-color-overlay: #282c34;
+  --el-text-color-primary: #abb2bf;
+  --el-text-color-regular: #8b949e;
+  --el-border-color: rgba(255, 255, 255, 0.14);
+  --el-border-color-light: rgba(255, 255, 255, 0.08);
+  --el-fill-color-blank: #282c34;
+}
+
+html.light {
+  color-scheme: light;
+  --titleBarBgColor: #f8f9fa;
+  --titleBarTextColor: #333333;
+  --tabBarBgColor: #eef0f3;
+  --tabTextColor: #555555;
+  --tabHoverBgColor: rgba(0, 0, 0, 0.06);
+  --tabActiveBgColor: var(--editorBgColor, #ffffff);
+  --tabActiveTextColor: #111111;
+  --sideBarNavBg: #e5e7eb;
+  --sideBarBgColor: #f8f9fa;
+  --borderColor: rgba(0, 0, 0, 0.12);
+  --iconColor: rgba(0, 0, 0, 0.65);
+  --cardBgColor: #f8f9fa;
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-text-color-primary: #303133;
+  --el-text-color-regular: #606266;
+  --el-border-color: #dcdfe6;
 }
 
 ::-webkit-scrollbar,

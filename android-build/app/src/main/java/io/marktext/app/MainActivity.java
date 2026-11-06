@@ -71,15 +71,12 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setTextZoom(100);
 
-        // Crucial for mobile viewport rendering inside Android WebView
-        settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
+        // Native Mobile Viewport (Never desktop mode)
+        settings.setUseWideViewPort(false);
+        settings.setLoadWithOverviewMode(false);
 
-        // Ensure Mobile User Agent so responsive styles & scripts recognize phone viewport
-        String defaultUa = settings.getUserAgentString();
-        if (defaultUa != null && !defaultUa.contains("Mobile")) {
-            settings.setUserAgentString(defaultUa + " Mobile");
-        }
+        // Force Android Mobile User Agent
+        settings.setUserAgentString("Mozilla/5.0 (Linux; Android 14; Mobile; MarkText) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
 
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);

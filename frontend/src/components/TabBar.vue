@@ -130,19 +130,20 @@ const editorStore = useEditorStore()
   color: var(--tabActiveTextColor, #111111);
 }
 
+:global(.is-android-app) .tab-bar-container,
 @media (max-width: 768px) {
   .tab-bar-container {
     height: 32px;
   }
   .tab-item {
     padding: 0 8px;
-    font-size: 12px;
+    font-size: 11.5px;
     max-width: 130px;
     gap: 4px;
   }
   .tab-close-btn {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     font-size: 15px;
   }
   .new-tab-btn {

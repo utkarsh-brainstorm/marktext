@@ -496,8 +496,9 @@ onBeforeUnmount(() => {
   text-align: center;
   padding: 24px 18px;
   border-radius: 12px;
-  background-color: var(--sideBarBgColor, #f8f9fa);
-  border: 1px solid var(--borderColor, #e5e6e8);
+  background-color: var(--cardBgColor, var(--sideBarBgColor, #f8f9fa));
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
+  color: var(--titleBarTextColor, inherit);
   box-sizing: border-box;
 }
 
@@ -508,10 +509,11 @@ onBeforeUnmount(() => {
 .empty-card h2 {
   margin: 8px 0 4px 0;
   font-size: 19px;
+  color: var(--titleBarTextColor, inherit);
 }
 
 .empty-card p {
-  color: #666;
+  color: var(--tabTextColor, #888);
   font-size: 13px;
   margin-bottom: 18px;
 }
@@ -527,14 +529,14 @@ onBeforeUnmount(() => {
 .empty-recent-section {
   text-align: left;
   margin-bottom: 18px;
-  border-top: 1px solid var(--borderColor, #e5e6e8);
+  border-top: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
   padding-top: 12px;
 }
 
 .empty-recent-title {
   font-size: 10.5px;
   font-weight: 700;
-  color: #888;
+  color: var(--tabTextColor, #888);
   letter-spacing: 0.5px;
   margin-bottom: 8px;
 }
@@ -553,8 +555,9 @@ onBeforeUnmount(() => {
   gap: 8px;
   padding: 6px 10px;
   border-radius: 6px;
-  background-color: var(--editorBgColor, #ffffff);
-  border: 1px solid var(--borderColor, #e5e6e8);
+  background-color: var(--tabActiveBgColor, var(--editorBgColor, #ffffff));
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
+  color: var(--titleBarTextColor, inherit);
   cursor: pointer;
   font-size: 12.5px;
   transition: border-color 0.12s, background-color 0.12s;
@@ -562,7 +565,7 @@ onBeforeUnmount(() => {
 
 .empty-recent-item:hover {
   border-color: var(--primaryColor, #409eff);
-  background-color: rgba(64, 158, 255, 0.06);
+  background-color: var(--tabHoverBgColor, rgba(64, 158, 255, 0.08));
 }
 
 .empty-recent-icon {
@@ -576,10 +579,10 @@ onBeforeUnmount(() => {
 }
 
 .shortcuts-guide {
-  border-top: 1px solid var(--borderColor, #e5e6e8);
+  border-top: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
   padding-top: 12px;
   font-size: 11.5px;
-  color: #777;
+  color: var(--tabTextColor, #888);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -592,9 +595,10 @@ onBeforeUnmount(() => {
 }
 
 kbd {
-  background-color: var(--tabBarBgColor, #eaeaea);
+  background-color: var(--tabHoverBgColor, rgba(128, 128, 128, 0.15));
   border-radius: 3px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.25));
+  color: var(--titleBarTextColor, inherit);
   padding: 1px 5px;
   font-size: 10.5px;
   font-family: inherit;

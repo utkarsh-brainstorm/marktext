@@ -235,7 +235,8 @@ const preferencesStore = usePreferencesStore()
 .zoom-controls {
   display: inline-flex;
   align-items: center;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--tabHoverBgColor, rgba(128, 128, 128, 0.12));
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.15));
   border-radius: 5px;
   padding: 1px;
   margin-right: 2px;
@@ -246,13 +247,14 @@ const preferencesStore = usePreferencesStore()
   height: 24px;
   border-radius: 4px;
   padding: 0;
+  color: var(--titleBarTextColor, inherit);
 }
 
 .zoom-indicator {
   font-size: 10.5px;
   font-weight: 600;
   padding: 0 4px;
-  color: var(--titleBarTextColor, #444);
+  color: var(--titleBarTextColor, inherit);
   cursor: pointer;
   min-width: 30px;
   text-align: center;
@@ -272,14 +274,14 @@ const preferencesStore = usePreferencesStore()
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--titleBarTextColor, #333333);
+  color: var(--titleBarTextColor, inherit);
   opacity: 0.85;
   transition: opacity 0.15s, background-color 0.15s;
 }
 
 .icon-btn:hover:not(:disabled) {
   opacity: 1;
-  background-color: rgba(0, 0, 0, 0.08);
+  background-color: var(--tabHoverBgColor, rgba(128, 128, 128, 0.15));
 }
 
 .icon-btn:disabled {
@@ -292,9 +294,9 @@ const preferencesStore = usePreferencesStore()
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #e6e8eb;
-  color: #606266;
-  border: none;
+  background: var(--tabHoverBgColor, rgba(128, 128, 128, 0.15));
+  color: var(--titleBarTextColor, inherit);
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.15));
   padding: 4px 9px;
   border-radius: 5px;
   font-size: 11.5px;
@@ -306,6 +308,7 @@ const preferencesStore = usePreferencesStore()
 .save-btn.has-changes {
   background: var(--primaryColor, #409eff);
   color: #ffffff;
+  border-color: transparent;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(64, 158, 255, 0.25);
 }
@@ -320,24 +323,45 @@ const preferencesStore = usePreferencesStore()
   box-shadow: none;
 }
 
+:global(.is-android-app) .header-bar-container,
 @media (max-width: 768px) {
   .header-bar-container {
     height: 38px;
     padding: 0 4px;
   }
+}
+
+:global(.is-android-app) .brand .app-name,
+@media (max-width: 768px) {
   .brand .app-name {
     display: none;
   }
+}
+
+:global(.is-android-app) .doc-title,
+@media (max-width: 768px) {
   .doc-title {
-    max-width: 110px;
+    max-width: 100px;
     font-size: 11.5px;
   }
+}
+
+:global(.is-android-app) .zoom-indicator,
+@media (max-width: 768px) {
   .zoom-indicator {
     display: none;
   }
+}
+
+:global(.is-android-app) .save-btn,
+@media (max-width: 768px) {
   .save-btn {
     padding: 4px 6px;
   }
+}
+
+:global(.is-android-app) .save-label,
+@media (max-width: 768px) {
   .save-label {
     display: none;
   }
