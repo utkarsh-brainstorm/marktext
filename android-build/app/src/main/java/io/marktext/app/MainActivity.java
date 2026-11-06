@@ -21,7 +21,9 @@ import android.view.ViewGroup;
 import android.webkit.ConsoleMessage;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -29,13 +31,18 @@ import android.widget.FrameLayout;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MarkTextApp";
     private static final int FILECHOOSER_RESULTCODE = 100;
-    private static final int PERMISSION_REQ_CODE = 200;
+    public static final String APP_HOST = "marktext.app";
+    public static final String APP_URL = "https://" + APP_HOST + "/index.html";
 
     private WebView webView;
     private ValueCallback<Uri[]> uploadMessage;
@@ -46,10 +53,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Check and request runtime storage permissions
-        checkPermissions();
+        // DO NOT ask for permissions on startup!
+        // Start immediately using app storage, only ask when requested by user in settings.
 
-        // Initialize workspace (defaults to /sdcard/Documents/MarkText or /sdcard/MarkText)
+        // Initialize workspace (defaults to app-specific storage with zero permission prompts)
         workspaceDir = initWorkspace();
 
         // Create WebView with dark theme background
@@ -71,11 +78,11 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setTextZoom(100);
 
-        // Crucial for mobile viewport rendering inside Android WebView
+        // Mobile viewport rendering inside Android WebView
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
 
-        // Ensure Mobile User Agent so responsive styles & scripts recognize phone viewport
+        // Mobile User Agent string
         String defaultUa = settings.getUserAgentString();
         if (defaultUa != null && !defaultUa.contains("Mobile")) {
             settings.setUserAgentString(defaultUa + " Mobile");
@@ -108,7 +115,6 @@ public class MainActivity extends Activity {
                 uploadMessage = filePathCallback;
 
                 try {
-                    // Open Android document picker with */* so all Markdown (.md, .markdown, .txt) files are fully selectable
                     Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("*/*");
@@ -124,11 +130,25 @@ public class MainActivity extends Activity {
             }
         });
 
-        // WebViewClient to keep internal assets in webview and open external links in browser
+        // WebViewClient to stream APK assets over https://marktext.app/ (resolves all ES module CORS issues)
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return handleAssetIntercept(request.getUrl());
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                return handleAssetIntercept(Uri.parse(url));
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if (APP_HOST.equalsIgnoreCase(host)) {
+                    return false;
+                }
                 String scheme = uri.getScheme();
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                     try {
@@ -139,39 +159,103 @@ public class MainActivity extends Activity {
                 }
                 return false;
             }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                Log.e(TAG, "WebView Error (" + errorCode + "): " + description + " URL: " + failingUrl);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Log.e(TAG, "WebView Error: " + error.getDescription() + " code: " + error.getErrorCode() + " URL: " + request.getUrl());
+                }
+            }
         });
 
         setContentView(webView);
 
-        // Load the local HTML bundle
-        webView.loadUrl("file:///android_asset/index.html");
+        // Load via secure custom domain https://marktext.app/ to enable full ES modules & CORS support
+        webView.loadUrl(APP_URL);
+    }
+
+    private WebResourceResponse handleAssetIntercept(Uri uri) {
+        if (uri == null) return null;
+        String host = uri.getHost();
+        if (APP_HOST.equalsIgnoreCase(host)) {
+            String path = uri.getPath();
+            if (path == null || path.isEmpty() || "/".equals(path)) {
+                path = "index.html";
+            } else if (path.startsWith("/")) {
+                path = path.substring(1);
+            }
+
+            try {
+                InputStream is = getAssets().open(path);
+                String mime = getMimeType(path);
+                String encoding = (mime.startsWith("text/") || mime.equals("application/javascript") || mime.equals("application/json")) ? "UTF-8" : null;
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Access-Control-Allow-Origin", "*");
+                headers.put("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+                headers.put("Access-Control-Allow-Headers", "*");
+                headers.put("Cache-Control", "no-cache");
+                return new WebResourceResponse(mime, encoding, 200, "OK", headers, is);
+            } catch (IOException e) {
+                Log.w(TAG, "Asset not found: " + path);
+            }
+        }
+        return null;
+    }
+
+    private String getMimeType(String path) {
+        if (path.endsWith(".html")) return "text/html";
+        if (path.endsWith(".js") || path.endsWith(".mjs")) return "application/javascript";
+        if (path.endsWith(".css")) return "text/css";
+        if (path.endsWith(".png")) return "image/png";
+        if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+        if (path.endsWith(".svg")) return "image/svg+xml";
+        if (path.endsWith(".woff2")) return "font/woff2";
+        if (path.endsWith(".woff")) return "font/woff";
+        if (path.endsWith(".ttf")) return "font/ttf";
+        if (path.endsWith(".json")) return "application/json";
+        return "application/octet-stream";
+    }
+
+    public boolean hasFullStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager();
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        }
+        return true;
     }
 
     private File initWorkspace() {
         File dir = null;
 
-        // 1. Try public Documents/MarkText
-        try {
-            File docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
-            if (docs != null) {
-                File candidate = new File(docs, "MarkText");
-                if (candidate.exists() || candidate.mkdirs()) {
-                    dir = candidate;
-                }
-            }
-        } catch (Exception ignored) {}
-
-        // 2. Try /sdcard/MarkText
-        if (dir == null) {
+        // If user has already granted full storage permission, use public Documents/MarkText
+        if (hasFullStoragePermission()) {
             try {
-                File sdcard = new File("/sdcard/MarkText");
-                if (sdcard.exists() || sdcard.mkdirs()) {
-                    dir = sdcard;
+                File docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
+                if (docs != null) {
+                    File candidate = new File(docs, "MarkText");
+                    if (candidate.exists() || candidate.mkdirs()) {
+                        dir = candidate;
+                    }
                 }
             } catch (Exception ignored) {}
+
+            if (dir == null) {
+                try {
+                    File sdcard = new File("/sdcard/MarkText");
+                    if (sdcard.exists() || sdcard.mkdirs()) {
+                        dir = sdcard;
+                    }
+                } catch (Exception ignored) {}
+            }
         }
 
-        // 3. Try app external files dir
+        // Default: use app external files dir (requires ZERO runtime permissions!)
         if (dir == null) {
             try {
                 File ext = getExternalFilesDir(null);
@@ -184,13 +268,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
-        // 4. Fallback to app internal storage
+        // Fallback: internal storage (zero permissions)
         if (dir == null) {
             dir = new File(getFilesDir(), "workspace");
             dir.mkdirs();
         }
 
-        // Seed with a welcome note if workspace has no files
+        // Seed welcome note if empty
         File[] existing = dir.listFiles();
         if (existing == null || existing.length == 0) {
             seedWelcomeDocument(dir);
@@ -226,31 +310,6 @@ public class MainActivity extends Activity {
                 writer.flush();
             }
         } catch (Exception ignored) {}
-    }
-
-    private void checkPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11+ All Files Access
-            if (!Environment.isExternalStorageManager()) {
-                try {
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                    intent.setData(Uri.parse("package:" + getPackageName()));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    try {
-                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        startActivity(intent);
-                    } catch (Exception ignored) {}
-                }
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{
-                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                }, PERMISSION_REQ_CODE);
-            }
-        }
     }
 
     public void printDocument() {
