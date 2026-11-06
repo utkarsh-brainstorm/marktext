@@ -7,9 +7,9 @@
   >
     <div class="about-content">
       <div class="about-header">
-        <span class="about-logo">Ⓜ️</span>
+        <img :src="logoUrl" alt="MarkText" class="about-logo-img" />
         <h3>MarkText</h3>
-        <p class="version">Version 1.0.0</p>
+        <p class="version">Version 1.0.3</p>
       </div>
 
       <p class="description">
@@ -76,6 +76,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useWorkspaceStore } from '@/stores/workspace'
+import logoUrl from '@/assets/logo.png'
 
 const visible = ref(false)
 const workspaceStore = useWorkspaceStore()
@@ -121,10 +122,13 @@ defineExpose({ open })
   margin-bottom: 12px;
 }
 
-.about-logo {
-  font-size: 38px;
+.about-logo-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   display: block;
-  margin-bottom: 4px;
+  margin: 0 auto 6px auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .about-header h3 {

@@ -53,8 +53,8 @@
 
       <!-- Editor Content Area: Takes full canvas width, never squished -->
       <div class="editor-area" @click="handleEditorAreaClick">
-        <!-- Multiple Document Tabs -->
-        <TabBar />
+        <!-- Multiple Document Tabs (Desktop Only) -->
+        <TabBar v-if="!isAndroidApp" />
 
         <!-- Document Views -->
         <div
@@ -85,7 +85,7 @@
         <!-- Empty State (No Document Open) -->
         <div v-else class="empty-state" @click="handleEditorAreaClick">
           <div class="empty-card">
-            <span class="empty-icon">Ⓜ️</span>
+            <img :src="logoUrl" alt="MarkText" class="empty-logo-img" />
             <h2>Welcome to MarkText</h2>
             <p>A lightweight, real-time WYSIWYG Markdown editor.</p>
 
@@ -148,6 +148,7 @@ import ExportDialog from '@/components/ExportDialog.vue'
 import AboutDialog from '@/components/AboutDialog.vue'
 import RecentFilesDialog from '@/components/RecentFilesDialog.vue'
 import RecoveryPrompt from '@/components/RecoveryPrompt.vue'
+import logoUrl from '@/assets/logo.png'
 
 import { useEditorStore } from '@/stores/editor'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -502,8 +503,13 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
-.empty-icon {
-  font-size: 40px;
+.empty-logo-img {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  display: block;
+  margin: 0 auto 8px auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
 .empty-card h2 {

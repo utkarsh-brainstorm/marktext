@@ -54,12 +54,9 @@
 
     <!-- Main Sidebar Content Panel -->
     <div class="sidebar-content">
-      <!-- Sidebar Header with Close Button -->
+      <!-- Sidebar Header with Close Button (No duplicate MarkText title) -->
       <div class="sidebar-top-header">
-        <div class="sidebar-brand">
-          <span class="sidebar-logo">Ⓜ️</span>
-          <span class="sidebar-title">MarkText</span>
-        </div>
+        <span class="sidebar-section-title">{{ activeSectionTitle }}</span>
         <button
           class="sidebar-close-btn"
           title="Close Sidebar"
@@ -70,71 +67,17 @@
         </button>
       </div>
 
-      <!-- Quick Menus Strip (File, Edit, View, Themes, Help) -->
-      <div class="sidebar-menu-strip">
-        <!-- File Dropdown -->
-        <el-dropdown trigger="click">
-          <span class="menu-pill">File ▾</span>
-          <template #dropdown>
-            <el-dropdown-menu class="dropdown-styled">
-              <el-dropdown-item @click="handleNewDocument">New Document (Ctrl+N)</el-dropdown-item>
-              <el-dropdown-item @click="handleOpenFile">Open File... (Ctrl+O)</el-dropdown-item>
-              <el-dropdown-item @click="handleOpenRecent">Open Recent (15 Files)...</el-dropdown-item>
-              <el-dropdown-item :disabled="!editorStore.activeTab" @click="handleSaveDocument">Save (Ctrl+S)</el-dropdown-item>
-              <el-dropdown-item :disabled="!editorStore.activeTab" @click="handleOpenExport">Export HTML / PDF...</el-dropdown-item>
-              <el-dropdown-item :disabled="!editorStore.activeTab" divided @click="handleCloseDocument">Close Document</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-
-        <!-- Edit Dropdown -->
-        <el-dropdown trigger="click">
-          <span class="menu-pill">Edit ▾</span>
-          <template #dropdown>
-            <el-dropdown-menu class="dropdown-styled">
-              <el-dropdown-item :disabled="!editorStore.activeTab" @click="handleUndo">
-                <span class="menu-item-with-shortcut"><span>Undo</span><span class="shortcut-tag">Ctrl+Z</span></span>
-              </el-dropdown-item>
-              <el-dropdown-item :disabled="!editorStore.activeTab" @click="handleRedo">
-                <span class="menu-item-with-shortcut"><span>Redo</span><span class="shortcut-tag">Ctrl+Y</span></span>
-              </el-dropdown-item>
-              <el-dropdown-item :disabled="!editorStore.activeTab" divided @click="handleSelectAll">
-                <span class="menu-item-with-shortcut"><span>Select All</span><span class="shortcut-tag">Ctrl+A</span></span>
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-
-        <!-- View Dropdown -->
-        <el-dropdown trigger="click">
-          <span class="menu-pill">View ▾</span>
-          <template #dropdown>
-            <el-dropdown-menu class="dropdown-styled">
-              <el-dropdown-item @click="preferencesStore.toggleSourceCodeMode()">
-                {{ preferencesStore.settings.sourceCodeMode ? '✓ WYSIWYG Mode' : 'Source Code Mode' }}
-              </el-dropdown-item>
-              <el-dropdown-item @click="preferencesStore.toggleFocusMode()">
-                {{ preferencesStore.settings.focusMode ? '✓ Focus Mode' : 'Focus Mode' }}
-              </el-dropdown-item>
-              <el-dropdown-item @click="preferencesStore.toggleTypewriterMode()">
-                {{ preferencesStore.settings.typewriterMode ? '✓ Typewriter Mode' : 'Typewriter Mode' }}
-              </el-dropdown-item>
-              <el-dropdown-item @click="toggleFullScreen">
-                Toggle Fullscreen (F11)
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-
-        <!-- Help Dropdown -->
-        <el-dropdown trigger="click">
-          <span class="menu-pill">Help ▾</span>
-          <template #dropdown>
-            <el-dropdown-menu class="dropdown-styled">
-              <el-dropdown-item @click="handleOpenAbout">About MarkText</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+      <!-- Quick Document Actions Bar -->
+      <div class="quick-doc-actions">
+        <button class="quick-btn" title="New Document (Ctrl+N)" @click="handleNewDocument">
+          <span class="btn-icon">📄</span> New
+        </button>
+        <button class="quick-btn" title="Open File (Ctrl+O)" @click="handleOpenFile">
+          <span class="btn-icon">📂</span> Open
+        </button>
+        <button class="quick-btn" :disabled="!editorStore.activeTab" title="Save Document (Ctrl+S)" @click="handleSaveDocument">
+          <span class="btn-icon">💾</span> Save
+        </button>
       </div>
 
       <!-- Quick Mode Toggle Buttons Row (Moved from HeaderBar) -->
@@ -423,7 +366,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { usePreferencesStore, THEMES } from '@/stores/preferences'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useEditorStore, type TocItem } from '@/stores/editor'
@@ -432,6 +375,18 @@ import { ElMessageBox, ElMessage } from 'element-plus'
 const preferencesStore = usePreferencesStore()
 const workspaceStore = useWorkspaceStore()
 const editorStore = useEditorStore()
+
+const sectionTitles: Record<string, string> = {
+  menu: 'ACTIONS & EXPORT',
+  files: 'WORKSPACE FILES',
+  toc: 'OUTLINE',
+  search: 'SEARCH WORKSPACE',
+  recent: 'RECENT DOCUMENTS',
+  themes: 'THEMES'
+}
+const activeSectionTitle = computed(() => {
+  return sectionTitles[preferencesStore.activeSidebarTab] || 'WORKSPACE'
+})
 
 const emit = defineEmits<{
   (e: 'trigger-open-file'): void
@@ -650,18 +605,56 @@ function scrollToHeading(item: TocItem) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: var(--titleBarBgColor, rgba(0, 0, 0, 0.02));
 }
 
-.sidebar-brand {
+.sidebar-section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--titleBarTextColor, inherit);
+  text-transform: uppercase;
+}
+
+.quick-doc-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borderColor, #e5e6e8);
+  background-color: var(--tabBarBgColor, rgba(0, 0, 0, 0.02));
+}
+
+.quick-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--titleBarTextColor, #333333);
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
+  background-color: var(--tabActiveBgColor, #ffffff);
+  color: var(--titleBarTextColor, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.quick-btn:hover:not(:disabled) {
+  background-color: var(--tabHoverBgColor);
+  border-color: var(--primaryColor, #409eff);
+}
+
+.quick-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-icon {
+  font-size: 13px;
 }
 
 .sidebar-close-btn {

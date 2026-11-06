@@ -17,7 +17,7 @@
       </button>
 
       <div class="brand">
-        <span class="logo">Ⓜ️</span>
+        <img :src="logoUrl" alt="MarkText" class="app-logo-img" />
         <span class="app-name">MarkText</span>
       </div>
     </div>
@@ -46,10 +46,6 @@
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
         </button>
-
-        <span class="zoom-indicator" title="Reset Zoom (100%)" @click="preferencesStore.resetZoom">
-          {{ Math.round(preferencesStore.canvasZoom * 100) }}%
-        </span>
 
         <button
           class="icon-btn zoom-btn"
@@ -128,6 +124,7 @@
 <script setup lang="ts">
 import { useEditorStore } from '@/stores/editor'
 import { usePreferencesStore } from '@/stores/preferences'
+import logoUrl from '@/assets/logo.png'
 
 const emit = defineEmits<{
   (e: 'undo'): void
@@ -187,10 +184,18 @@ const preferencesStore = usePreferencesStore()
 .brand {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-weight: 700;
   font-size: 13.5px;
   color: var(--titleBarTextColor, #333333);
+}
+
+.app-logo-img {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .center-section {

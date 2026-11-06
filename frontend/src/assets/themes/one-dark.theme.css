@@ -57,20 +57,20 @@
   --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(24, 26, 31, 0.5), 0 0 0 1px #568af2;
   --tableBorderColor: #363839;
 
-  --headingColor: #e2c08d;
-  --h1Color: #e06c75;
-  --h2Color: #61afef;
-  --h3Color: #98c379;
-  --h4Color: #56b6c2;
-  --h5Color: #c678dd;
-  --h6Color: #e5c07b;
-  --blockquoteTextColor: rgba(157, 165, 180, 0.6);
-  --blockquoteBorderColor: #e2c08d;
+  --headingColor: #d7dae0;
+  --h1Color: #d7dae0;
+  --h2Color: #d7dae0;
+  --h3Color: #d7dae0;
+  --h4Color: #d7dae0;
+  --h5Color: #d7dae0;
+  --h6Color: #d7dae0;
+  --blockquoteTextColor: rgba(157, 165, 180, 0.7);
+  --blockquoteBorderColor: #4d78cc;
   --hrColor: #4b5362;
   --linkColor: #61afef;
-  --strongColor: #e2c08d;
-  --emColor: #c678dd;
-  --listMarkerColor: #e06c75;
+  --strongColor: #e5e8ef;
+  --emColor: #abb2bf;
+  --listMarkerColor: #828997;
 
   --sideBarColor: #9da5b4;
   --sideBarIconColor: var(--iconColor);

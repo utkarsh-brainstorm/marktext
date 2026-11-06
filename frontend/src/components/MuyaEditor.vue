@@ -407,6 +407,21 @@ defineExpose({
   line-height: 1.38 !important;
 }
 
+:global(body.is-android) :deep(.mu-container h1),
+:global(body.is-android) :deep(.mu-container h2),
+:global(body.is-android) :deep(.mu-container h3),
+:global(body.is-android) :deep(.mu-container h4),
+:global(body.is-android) :deep(.mu-container h5),
+:global(body.is-android) :deep(.mu-container h6),
+:global(.is-android-app) :deep(.mu-container h1),
+:global(.is-android-app) :deep(.mu-container h2),
+:global(.is-android-app) :deep(.mu-container h3),
+:global(.is-android-app) :deep(.mu-container h4),
+:global(.is-android-app) :deep(.mu-container h5),
+:global(.is-android-app) :deep(.mu-container h6) {
+  color: var(--headingColor, var(--editorColor, inherit)) !important;
+}
+
 :global(body.is-android) :deep(.mu-container p),
 :global(body.is-android) :deep(.mu-container li),
 :global(body.is-android) :deep(.mu-container blockquote),
