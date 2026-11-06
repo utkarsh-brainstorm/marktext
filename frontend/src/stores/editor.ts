@@ -285,6 +285,13 @@ export const useEditorStore = defineStore('editor', {
       return this.saveDocument(this.activeTabId)
     },
 
+    autosaveTick() {
+      const active = this.activeTab
+      if (active && active.isModified && active.path && !this.isSaving) {
+        this.saveDocument(active.id).catch(() => {})
+      }
+    },
+
     async saveAll(): Promise<void> {
       for (const tab of this.tabs) {
         if (tab.isModified && tab.path) {

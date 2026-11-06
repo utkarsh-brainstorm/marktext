@@ -30,29 +30,31 @@
       }
     </style>
     <script>
-      window.addEventListener('error', function(e) {
-        var msg = '[Window Error] ' + (e.message || e.error || e) + ' at ' + (e.filename || '') + ':' + (e.lineno || '');
+      function showDebugError(msg) {
         console.error(msg);
         var box = document.getElementById('debug-error-box');
         if (!box) {
           box = document.createElement('div');
           box.id = 'debug-error-box';
-          box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#990000;color:#fff;padding:20px;font-family:monospace;font-size:13px;z-index:999999;overflow:auto;white-space:pre-wrap;';
+          box.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#8b0000;color:#fff;padding:8px 12px;font-family:monospace;font-size:11px;z-index:999999;max-height:35vh;overflow:auto;white-space:pre-wrap;box-shadow:0 -2px 10px rgba(0,0,0,0.5);border-top:1px solid #f66;';
+          var closeBtn = document.createElement('button');
+          closeBtn.innerText = '✕ Close';
+          closeBtn.style.cssText = 'float:right;background:#fff;color:#8b0000;border:none;padding:2px 8px;font-weight:bold;cursor:pointer;border-radius:3px;margin-bottom:4px;';
+          closeBtn.onclick = function() { box.style.display = 'none'; };
+          box.appendChild(closeBtn);
+          var pre = document.createElement('div');
+          pre.id = 'debug-error-content';
+          box.appendChild(pre);
           document.body ? document.body.appendChild(box) : document.documentElement.appendChild(box);
         }
-        box.innerText += '\n' + msg;
+        var content = document.getElementById('debug-error-content');
+        if (content) content.innerText += '\n' + msg;
+      }
+      window.addEventListener('error', function(e) {
+        showDebugError('[Window Error] ' + (e.message || e.error || e) + ' at ' + (e.filename || '') + ':' + (e.lineno || ''));
       });
       window.addEventListener('unhandledrejection', function(e) {
-        var msg = '[Unhandled Rejection] ' + (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e);
-        console.error(msg);
-        var box = document.getElementById('debug-error-box');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'debug-error-box';
-          box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#990000;color:#fff;padding:20px;font-family:monospace;font-size:13px;z-index:999999;overflow:auto;white-space:pre-wrap;';
-          document.body ? document.body.appendChild(box) : document.documentElement.appendChild(box);
-        }
-        box.innerText += '\n' + msg;
+        showDebugError('[Unhandled Rejection] ' + (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e));
       });
     </script>
   </head>

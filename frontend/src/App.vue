@@ -389,10 +389,14 @@ onMounted(async () => {
 
   // Periodic autosave
   setInterval(() => {
-    if (preferencesStore.settings.autosave) {
-      editorStore.autosaveTick()
+    try {
+      if (preferencesStore.settings.autosave && typeof editorStore.autosaveTick === 'function') {
+        editorStore.autosaveTick()
+      }
+    } catch (e) {
+      console.warn('Autosave tick error:', e)
     }
-  }, 1000)
+  }, 3000)
 })
 
 onBeforeUnmount(() => {
