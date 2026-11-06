@@ -57,19 +57,19 @@
   --tableBorderColor: #e5e5e5;
 
   --headingColor: rgb(12, 139, 186);
-  --h1Color: rgb(12, 139, 186);
-  --h2Color: #1a9f7f;
-  --h3Color: #d16a3d;
-  --h4Color: #7a70ba;
-  --h5Color: #c75991;
-  --h6Color: #708090;
+  --h1Color: var(--headingColor);
+  --h2Color: var(--headingColor);
+  --h3Color: var(--headingColor);
+  --h4Color: var(--headingColor);
+  --h5Color: var(--headingColor);
+  --h6Color: var(--headingColor);
   --blockquoteTextColor: rgba(101, 101, 101, 0.5);
   --blockquoteBorderColor: rgb(12, 139, 186);
   --hrColor: rgba(101, 101, 101, 0.1);
   --linkColor: rgb(12, 139, 186);
   --strongColor: rgba(101, 101, 101, 0.8);
-  --emColor: #1a9f7f;
-  --listMarkerColor: rgb(12, 139, 186);
+  --emColor: var(--editorColor);
+  --listMarkerColor: var(--editorColor50);
 
   --sideBarColor: rgba(101, 101, 101, 0.6);
   --sideBarIconColor: var(--iconColor);
@@ -146,7 +146,7 @@
 .mu-container h4,
 .mu-container h5,
 .mu-container h6 {
-  color: var(--theme-color);
+  color: var(--headingColor);
   text-align: center;
 }
 

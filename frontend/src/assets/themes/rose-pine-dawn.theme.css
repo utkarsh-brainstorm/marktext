@@ -57,19 +57,19 @@
   --tableBorderColor: #e0d6cd;
 
   --headingColor: #575279;
-  --h1Color: #907aa9;
-  --h2Color: #d7827e;
-  --h3Color: #ea9d34;
-  --h4Color: #286983;
-  --h5Color: #56949f;
-  --h6Color: #b4637a;
+  --h1Color: var(--headingColor);
+  --h2Color: var(--headingColor);
+  --h3Color: var(--headingColor);
+  --h4Color: var(--headingColor);
+  --h5Color: var(--headingColor);
+  --h6Color: var(--headingColor);
   --blockquoteTextColor: rgba(87, 82, 121, 0.6);
   --blockquoteBorderColor: #9893a5;
   --hrColor: #e0d6cd;
   --linkColor: #286983;
   --strongColor: #575279;
-  --emColor: #d7827e;
-  --listMarkerColor: #907aa9;
+  --emColor: var(--editorColor);
+  --listMarkerColor: var(--editorColor50);
 
   --sideBarColor: rgba(87, 82, 121, 0.7);
   --sideBarIconColor: var(--iconColor);

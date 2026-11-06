@@ -544,3 +544,61 @@ button.button-primary:not(.custom):focus,
   }
 }
 
+/* Universal simple typography across all themes (no rainbow headings) */
+.mu-container h1,
+.mu-container h2,
+.mu-container h3,
+.mu-container h4,
+.mu-container h5,
+.mu-container h6,
+.mu-editor h1,
+.mu-editor h2,
+.mu-editor h3,
+.mu-editor h4,
+.mu-editor h5,
+.mu-editor h6,
+.muya-container h1,
+.muya-container h2,
+.muya-container h3,
+.muya-container h4,
+.muya-container h5,
+.muya-container h6 {
+  color: var(--headingColor, var(--editorColor80, inherit)) !important;
+  font-weight: 700 !important;
+}
+
+.mu-container em,
+.mu-editor em,
+.muya-container em {
+  color: inherit !important;
+  font-style: italic !important;
+}
+
+.mu-container strong,
+.mu-editor strong,
+.muya-container strong {
+  color: inherit !important;
+  font-weight: 700 !important;
+}
+
+/* Math formula sizing - scale KaTeX so it renders proportionally to canvas text */
+.katex {
+  font-size: 1.22em !important;
+  line-height: 1.25 !important;
+}
+
+.katex-display {
+  font-size: 1.28em !important;
+  margin: 0.6em 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.mu-math > .mu-math-render .katex {
+  font-size: 1.22em !important;
+}
+
+.mu-math-block .mu-math-preview .katex-display {
+  font-size: 1.28em !important;
+}
+

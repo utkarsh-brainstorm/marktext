@@ -57,19 +57,19 @@
   --tableBorderColor: #363839;
 
   --headingColor: rgba(255, 255, 255, 0.8);
-  --h1Color: var(--editorColor80);
-  --h2Color: var(--editorColor80);
-  --h3Color: var(--editorColor80);
-  --h4Color: var(--editorColor80);
-  --h5Color: var(--editorColor80);
-  --h6Color: var(--editorColor80);
+  --h1Color: var(--headingColor);
+  --h2Color: var(--headingColor);
+  --h3Color: var(--headingColor);
+  --h4Color: var(--headingColor);
+  --h5Color: var(--headingColor);
+  --h6Color: var(--headingColor);
   --blockquoteTextColor: rgba(255, 255, 255, 0.5);
   --blockquoteBorderColor: #409eff;
   --hrColor: rgba(255, 255, 255, 0.1);
   --linkColor: #409eff;
   --strongColor: rgba(255, 255, 255, 0.8);
-  --emColor: #66b1ff;
-  --listMarkerColor: #409eff;
+  --emColor: var(--editorColor);
+  --listMarkerColor: var(--editorColor50);
 
   --sideBarColor: rgba(255, 255, 255, 0.6);
   --sideBarIconColor: var(--iconColor);

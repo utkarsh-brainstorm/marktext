@@ -16,23 +16,14 @@
         </svg>
       </button>
 
-      <div class="brand">
+      <!-- App Icon and Name (clicking toggles sidebar) -->
+      <div class="brand" title="MarkText Menu" @click.stop="preferencesStore.toggleSidebar">
         <img :src="logoUrl" alt="MarkText" class="app-logo-img" />
         <span class="app-name">MarkText</span>
       </div>
     </div>
 
-    <!-- Center Section: Active Document Title & Unsaved Status -->
-    <div class="center-section">
-      <div class="title-row">
-        <span class="doc-title" :title="editorStore.activeTab?.path || ''">
-          {{ editorStore.activeTab?.filename || 'MarkText' }}
-        </span>
-        <span v-if="editorStore.activeTab?.isModified" class="unsaved-badge" title="Unsaved changes">●</span>
-      </div>
-    </div>
-
-    <!-- Right Section: Zoom (+ / -), Undo, Redo, Recent, Save Buttons -->
+    <!-- Right Section: Zoom (+ / -), Undo, Redo, Save -->
     <div class="right-section">
       <!-- Canvas Zoom / Size Adjustment: Minimal Minus and Plus buttons -->
       <div class="zoom-controls">
@@ -88,34 +79,20 @@
         </svg>
       </button>
 
-      <!-- Recent Files Button (Last 15 files) -->
-      <button
-        class="icon-btn"
-        title="Open Recent Documents (Last 15 Files)"
-        aria-label="Recent Documents"
-        @click="$emit('open-recent')"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
-        </svg>
-      </button>
-
       <!-- Save Button -->
       <button
-        class="save-btn"
+        class="icon-btn save-btn"
         :class="{ 'has-changes': editorStore.activeTab?.isModified }"
         :disabled="!editorStore.activeTab || !editorStore.activeTab.isModified"
         title="Save (Ctrl+S)"
         aria-label="Save"
         @click="editorStore.saveCurrentDocument"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
           <polyline points="17 21 17 13 7 13 7 21" />
           <polyline points="7 3 7 8 15 8" />
         </svg>
-        <span class="save-label">Save</span>
       </button>
     </div>
   </header>
@@ -126,10 +103,9 @@ import { useEditorStore } from '@/stores/editor'
 import { usePreferencesStore } from '@/stores/preferences'
 import logoUrl from '@/assets/logo.png'
 
-const emit = defineEmits<{
+defineEmits<{
   (e: 'undo'): void
   (e: 'redo'): void
-  (e: 'open-recent'): void
 }>()
 
 const editorStore = useEditorStore()
@@ -185,9 +161,20 @@ const preferencesStore = usePreferencesStore()
   display: flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand:hover {
+  opacity: 0.85;
+}
+
+.app-name {
+  display: inline-block !important;
   font-weight: 700;
   font-size: 13.5px;
   color: var(--titleBarTextColor, #333333);
+  letter-spacing: -0.2px;
 }
 
 .app-logo-img {
@@ -198,41 +185,10 @@ const preferencesStore = usePreferencesStore()
   vertical-align: middle;
 }
 
-.center-section {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  flex: 1;
-  padding: 0 6px;
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 100%;
-}
-
-.doc-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--titleBarTextColor, #222222);
-  max-width: 280px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.unsaved-badge {
-  color: #e6a23c;
-  font-size: 10px;
-}
-
 .right-section {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -253,20 +209,6 @@ const preferencesStore = usePreferencesStore()
   border-radius: 4px;
   padding: 0;
   color: var(--titleBarTextColor, inherit);
-}
-
-.zoom-indicator {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 0 4px;
-  color: var(--titleBarTextColor, inherit);
-  cursor: pointer;
-  min-width: 30px;
-  text-align: center;
-}
-
-.zoom-indicator:hover {
-  text-decoration: underline;
 }
 
 .icon-btn {
@@ -296,79 +238,29 @@ const preferencesStore = usePreferencesStore()
 }
 
 .save-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--tabHoverBgColor, rgba(128, 128, 128, 0.15));
-  color: var(--titleBarTextColor, inherit);
   border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.15));
-  padding: 4px 9px;
+  background: var(--tabHoverBgColor, rgba(128, 128, 128, 0.12));
   border-radius: 5px;
-  font-size: 11.5px;
-  cursor: default;
-  font-weight: 500;
-  transition: background-color 0.15s, color 0.15s;
 }
 
 .save-btn.has-changes {
-  background: var(--primaryColor, #409eff);
-  color: #ffffff;
-  border-color: transparent;
-  cursor: pointer;
+  background: var(--primaryColor, #409eff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
   box-shadow: 0 2px 4px rgba(64, 158, 255, 0.25);
 }
 
 .save-btn.has-changes:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
 }
 
-.save-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-  box-shadow: none;
-}
-
-:global(.is-android-app) .header-bar-container,
 @media (max-width: 768px) {
   .header-bar-container {
     height: 38px;
-    padding: 0 4px;
-  }
-}
-
-:global(.is-android-app) .brand .app-name,
-@media (max-width: 768px) {
-  .brand .app-name {
-    display: none;
-  }
-}
-
-:global(.is-android-app) .doc-title,
-@media (max-width: 768px) {
-  .doc-title {
-    max-width: 100px;
-    font-size: 11.5px;
-  }
-}
-
-:global(.is-android-app) .zoom-indicator,
-@media (max-width: 768px) {
-  .zoom-indicator {
-    display: none;
-  }
-}
-
-:global(.is-android-app) .save-btn,
-@media (max-width: 768px) {
-  .save-btn {
-    padding: 4px 6px;
-  }
-}
-
-:global(.is-android-app) .save-label,
-@media (max-width: 768px) {
-  .save-label {
-    display: none;
+    padding: 0 6px;
   }
 }
 </style>

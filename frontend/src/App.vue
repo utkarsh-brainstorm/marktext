@@ -15,11 +15,10 @@
       @change="handleLocalFileSelect"
     />
 
-    <!-- Minimal Top Header Bar (Undo, Redo, Recent, Save only) -->
+    <!-- Minimal Top Header Bar (App icon, MarkText, +/-, Undo/Redo, Save) -->
     <HeaderBar
       @undo="handleUndo"
       @redo="handleRedo"
-      @open-recent="openRecentDialog"
     />
 
     <!-- Recovery Prompt Banner if unexpected shutdown -->

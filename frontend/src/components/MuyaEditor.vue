@@ -549,7 +549,28 @@ defineExpose({
   }
 
   :deep(.katex) {
-    font-size: 0.75em !important;
+    font-size: 1.22em !important;
+    line-height: 1.25 !important;
+  }
+
+  :deep(.katex-display) {
+    font-size: 1.28em !important;
+    margin: 0.5em 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  :deep(.mu-math-preview) {
+    min-height: 1.5em;
+  }
+
+  :deep(.mu-inline-math),
+  :deep(.mu-math) {
+    font-size: 1.15em !important;
+  }
+
+  :deep(.mu-math-render .katex) {
+    font-size: 1.22em !important;
   }
 
   :deep(.mu-diagram) {
@@ -565,5 +586,45 @@ defineExpose({
 .muya-container,
 :deep(.mu-container) {
   font-size: calc(16px * var(--canvas-zoom, 1));
+}
+
+:deep(.mu-container h1),
+:deep(.mu-container h2),
+:deep(.mu-container h3),
+:deep(.mu-container h4),
+:deep(.mu-container h5),
+:deep(.mu-container h6),
+:deep(.mu-editor h1),
+:deep(.mu-editor h2),
+:deep(.mu-editor h3),
+:deep(.mu-editor h4),
+:deep(.mu-editor h5),
+:deep(.mu-editor h6) {
+  color: var(--headingColor, var(--editorColor80, inherit)) !important;
+  font-weight: 700 !important;
+}
+
+:deep(.mu-container em),
+:deep(.mu-editor em) {
+  color: inherit !important;
+  font-style: italic !important;
+}
+
+:deep(.mu-container strong),
+:deep(.mu-editor strong) {
+  color: inherit !important;
+  font-weight: 700 !important;
+}
+
+:deep(.katex) {
+  font-size: 1.2em;
+  line-height: 1.25;
+}
+
+:deep(.katex-display) {
+  font-size: 1.25em;
+  margin: 0.6em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 </style>
