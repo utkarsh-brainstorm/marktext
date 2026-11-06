@@ -1,5 +1,5 @@
 :root {
-  --titleBarHeight: 32px;
+  --titleBarHeight: 48px;
   --editorAreaWidth: 750px;
 
   --themeColor: rgba(33, 181, 111, 1);
@@ -581,24 +581,55 @@ button.button-primary:not(.custom):focus,
   font-weight: 700 !important;
 }
 
-/* Math formula sizing - scale KaTeX so it renders proportionally to canvas text */
+/* Math formula sizing and vertical placement - perfectly aligns baseline with text */
 .katex {
-  font-size: 1.22em !important;
-  line-height: 1.25 !important;
+  font-size: 1.18em !important;
+  line-height: normal !important;
+  vertical-align: baseline !important;
 }
 
 .katex-display {
-  font-size: 1.28em !important;
+  font-size: 1.25em !important;
   margin: 0.6em 0 !important;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
-.mu-math > .mu-math-render .katex {
-  font-size: 1.22em !important;
+/* Fix inline math sitting too high above normal text line */
+.mu-math,
+span.mu-math {
+  display: inline-block !important;
+  vertical-align: -0.16em !important;
+  line-height: normal !important;
+}
+
+.mu-math > .mu-math-render {
+  display: inline-block !important;
+  vertical-align: baseline !important;
+  overflow: visible !important;
+  line-height: normal !important;
+}
+
+.mu-math > .mu-math-render .katex,
+.mu-inline-math .katex,
+.mu-inline-rule .katex {
+  vertical-align: baseline !important;
+  display: inline-block !important;
+}
+
+.mu-hide.mu-math {
+  vertical-align: -0.16em !important;
+  line-height: normal !important;
+}
+
+.mu-hide.mu-math > .mu-math-render {
+  vertical-align: baseline !important;
+  overflow: visible !important;
+  line-height: normal !important;
 }
 
 .mu-math-block .mu-math-preview .katex-display {
-  font-size: 1.28em !important;
+  font-size: 1.25em !important;
+  margin: 0.5em 0 !important;
 }
 

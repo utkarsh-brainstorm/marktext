@@ -386,25 +386,25 @@ defineExpose({
 */
 :global(body.is-android) .muya-editor-wrapper,
 :global(.is-android-app) .muya-editor-wrapper {
-  padding: 4px 6px !important;
+  padding: 6px 10px !important;
 }
 
 :global(body.is-android) .muya-container,
 :global(body.is-android) :deep(.mu-container),
 :global(.is-android-app) .muya-container,
 :global(.is-android-app) :deep(.mu-container) {
-  padding: 0 2px 40px 4px !important;
+  padding: 0 4px 50px 6px !important;
   margin: 0 auto !important;
   max-width: 100% !important;
   width: 100% !important;
-  font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.38 !important;
+  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.45 !important;
 }
 
 :global(body.is-android) :deep(.mu-editor),
 :global(.is-android-app) :deep(.mu-editor) {
-  font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.38 !important;
+  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.45 !important;
 }
 
 :global(body.is-android) :deep(.mu-container h1),
@@ -428,30 +428,30 @@ defineExpose({
 :global(.is-android-app) :deep(.mu-container p),
 :global(.is-android-app) :deep(.mu-container li),
 :global(.is-android-app) :deep(.mu-container blockquote) {
-  font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.38 !important;
-  margin: 0.18em 0 !important;
+  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.45 !important;
+  margin: 0.3em 0 !important;
 }
 
 :global(body.is-android) :deep(.mu-container h1),
 :global(.is-android-app) :deep(.mu-container h1) {
-  font-size: calc(1.28em * var(--canvas-zoom, 1)) !important;
-  margin: 0.5rem 0 0.2rem 0 !important;
-  line-height: 1.25 !important;
+  font-size: calc(1.42em * var(--canvas-zoom, 1)) !important;
+  margin: 0.65rem 0 0.28rem 0 !important;
+  line-height: 1.3 !important;
 }
 
 :global(body.is-android) :deep(.mu-container h2),
 :global(.is-android-app) :deep(.mu-container h2) {
-  font-size: calc(1.18em * var(--canvas-zoom, 1)) !important;
-  margin: 0.45rem 0 0.18rem 0 !important;
-  line-height: 1.25 !important;
+  font-size: calc(1.3em * var(--canvas-zoom, 1)) !important;
+  margin: 0.55rem 0 0.24rem 0 !important;
+  line-height: 1.3 !important;
 }
 
 :global(body.is-android) :deep(.mu-container h3),
 :global(.is-android-app) :deep(.mu-container h3) {
-  font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
-  margin: 0.35rem 0 0.15rem 0 !important;
-  line-height: 1.25 !important;
+  font-size: calc(1.2em * var(--canvas-zoom, 1)) !important;
+  margin: 0.45rem 0 0.2rem 0 !important;
+  line-height: 1.3 !important;
 }
 
 :global(body.is-android) :deep(.mu-container h4),
@@ -460,126 +460,149 @@ defineExpose({
 :global(.is-android-app) :deep(.mu-container h4),
 :global(.is-android-app) :deep(.mu-container h5),
 :global(.is-android-app) :deep(.mu-container h6) {
-  font-size: calc(1.02em * var(--canvas-zoom, 1)) !important;
-  margin: 0.3rem 0 0.12rem 0 !important;
-  line-height: 1.25 !important;
+  font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
+  margin: 0.35rem 0 0.16rem 0 !important;
+  line-height: 1.3 !important;
 }
 
 :global(body.is-android) :deep(.mu-code-block),
 :global(.is-android-app) :deep(.mu-code-block) {
-  font-size: calc(9.5px * var(--canvas-zoom, 1)) !important;
-  padding: 4px 6px !important;
-  margin: 0.25em 0 !important;
-  line-height: 1.3 !important;
+  font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
+  padding: 6px 8px !important;
+  margin: 0.35em 0 !important;
+  line-height: 1.35 !important;
 }
 
 :global(body.is-android) :deep(.mu-table),
 :global(.is-android-app) :deep(.mu-table) {
-  font-size: calc(9.5px * var(--canvas-zoom, 1)) !important;
+  font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
 }
 
 @media (max-width: 768px) {
   .muya-editor-wrapper {
-    padding: 4px 6px !important;
+    padding: 6px 10px !important;
   }
 
   .muya-container,
   :deep(.mu-container) {
-    padding: 0 2px 40px 4px !important;
+    padding: 0 4px 50px 6px !important;
     margin: 0 auto !important;
     max-width: 100% !important;
     width: 100% !important;
-    font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.38 !important;
+    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.45 !important;
   }
 
   :deep(.mu-editor) {
-    font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.38 !important;
+    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.45 !important;
   }
 
   :deep(.mu-container p),
   :deep(.mu-container li),
   :deep(.mu-container blockquote) {
-    font-size: calc(11px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.38 !important;
-    margin: 0.18em 0 !important;
+    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.45 !important;
+    margin: 0.3em 0 !important;
   }
 
   :deep(.mu-container h1) {
-    font-size: calc(1.28em * var(--canvas-zoom, 1)) !important;
-    margin: 0.5rem 0 0.2rem 0 !important;
-    line-height: 1.25 !important;
+    font-size: calc(1.42em * var(--canvas-zoom, 1)) !important;
+    margin: 0.65rem 0 0.28rem 0 !important;
+    line-height: 1.3 !important;
   }
 
   :deep(.mu-container h2) {
-    font-size: calc(1.18em * var(--canvas-zoom, 1)) !important;
-    margin: 0.45rem 0 0.18rem 0 !important;
-    line-height: 1.25 !important;
+    font-size: calc(1.3em * var(--canvas-zoom, 1)) !important;
+    margin: 0.55rem 0 0.24rem 0 !important;
+    line-height: 1.3 !important;
   }
 
   :deep(.mu-container h3) {
-    font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
-    margin: 0.35rem 0 0.15rem 0 !important;
-    line-height: 1.25 !important;
+    font-size: calc(1.2em * var(--canvas-zoom, 1)) !important;
+    margin: 0.45rem 0 0.2rem 0 !important;
+    line-height: 1.3 !important;
   }
 
   :deep(.mu-container h4),
   :deep(.mu-container h5),
   :deep(.mu-container h6) {
-    font-size: calc(1.02em * var(--canvas-zoom, 1)) !important;
-    margin: 0.3rem 0 0.12rem 0 !important;
-    line-height: 1.25 !important;
-  }
-
-  :deep(.mu-code-block) {
-    font-size: calc(9.5px * var(--canvas-zoom, 1)) !important;
-    padding: 4px 6px !important;
-    margin: 0.25em 0 !important;
+    font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
+    margin: 0.35rem 0 0.16rem 0 !important;
     line-height: 1.3 !important;
   }
 
+  :deep(.mu-code-block) {
+    font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
+    padding: 6px 8px !important;
+    margin: 0.35em 0 !important;
+    line-height: 1.35 !important;
+  }
+
   :deep(.mu-table) {
-    font-size: calc(9.5px * var(--canvas-zoom, 1)) !important;
+    font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
   }
 
   :deep(.mu-table th),
   :deep(.mu-table td) {
-    padding: 2px 4px !important;
+    padding: 3px 6px !important;
   }
 
   :deep(.katex) {
-    font-size: 1.22em !important;
-    line-height: 1.25 !important;
+    font-size: 1.18em !important;
+    line-height: normal !important;
+    vertical-align: baseline !important;
   }
 
   :deep(.katex-display) {
-    font-size: 1.28em !important;
-    margin: 0.5em 0 !important;
+    font-size: 1.25em !important;
+    margin: 0.6em 0 !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
   }
 
   :deep(.mu-math-preview) {
-    min-height: 1.5em;
+    min-height: 1.6em;
   }
 
   :deep(.mu-inline-math),
   :deep(.mu-math) {
     font-size: 1.15em !important;
+    display: inline-block !important;
+    vertical-align: -0.16em !important;
+    line-height: normal !important;
+  }
+
+  :deep(.mu-math > .mu-math-render) {
+    display: inline-block !important;
+    vertical-align: baseline !important;
+    overflow: visible !important;
+    line-height: normal !important;
   }
 
   :deep(.mu-math-render .katex) {
-    font-size: 1.22em !important;
+    font-size: 1.18em !important;
+    vertical-align: baseline !important;
+  }
+
+  :deep(.mu-hide.mu-math) {
+    vertical-align: -0.16em !important;
+    line-height: normal !important;
+  }
+
+  :deep(.mu-hide.mu-math > .mu-math-render) {
+    vertical-align: baseline !important;
+    overflow: visible !important;
+    line-height: normal !important;
   }
 
   :deep(.mu-diagram) {
-    max-height: 240px !important;
+    max-height: 260px !important;
   }
 
   :deep(.mu-image-container img) {
-    max-width: 85% !important;
-    max-height: 200px !important;
+    max-width: 90% !important;
+    max-height: 240px !important;
   }
 }
 
@@ -617,8 +640,9 @@ defineExpose({
 }
 
 :deep(.katex) {
-  font-size: 1.2em;
-  line-height: 1.25;
+  font-size: 1.18em;
+  line-height: normal;
+  vertical-align: baseline !important;
 }
 
 :deep(.katex-display) {
@@ -626,5 +650,19 @@ defineExpose({
   margin: 0.6em 0;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+:deep(.mu-math),
+:deep(.mu-inline-math) {
+  display: inline-block !important;
+  vertical-align: -0.16em !important;
+  line-height: normal !important;
+}
+
+:deep(.mu-math > .mu-math-render) {
+  display: inline-block !important;
+  vertical-align: baseline !important;
+  overflow: visible !important;
+  line-height: normal !important;
 }
 </style>

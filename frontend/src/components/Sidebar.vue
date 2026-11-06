@@ -545,8 +545,8 @@ function scrollToHeading(item: TocItem) {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 320px;
-  max-width: 86vw;
+  width: 340px;
+  max-width: 88vw;
   height: 100%;
   background-color: var(--sideBarBgColor, #f8f9fa);
   border-right: 1px solid var(--borderColor, #e5e6e8);
@@ -558,27 +558,27 @@ function scrollToHeading(item: TocItem) {
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  width: 44px;
+  width: 52px;
   background-color: var(--sideBarNavBg, #f0f1f3);
   border-right: 1px solid var(--borderColor, #e5e6e8);
   align-items: center;
-  padding-top: 10px;
-  gap: 8px;
+  padding-top: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
 .nav-tab-btn {
   background: transparent;
   border: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0.65;
-  font-size: 16px;
+  font-size: 19px;
   transition: background-color 0.15s, opacity 0.15s;
 }
 
@@ -605,13 +605,13 @@ function scrollToHeading(item: TocItem) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
   background-color: var(--titleBarBgColor, rgba(0, 0, 0, 0.02));
 }
 
 .sidebar-section-title {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.6px;
   color: var(--titleBarTextColor, inherit);
@@ -621,8 +621,8 @@ function scrollToHeading(item: TocItem) {
 .quick-doc-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 8px 12px;
+  gap: 7px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
   background-color: var(--tabBarBgColor, rgba(0, 0, 0, 0.02));
 }
@@ -631,13 +631,13 @@ function scrollToHeading(item: TocItem) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 4px;
-  border-radius: 6px;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 7px;
   border: 1px solid var(--borderColor, rgba(128, 128, 128, 0.2));
   background-color: var(--tabActiveBgColor, #ffffff);
   color: var(--titleBarTextColor, inherit);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -654,16 +654,16 @@ function scrollToHeading(item: TocItem) {
 }
 
 .btn-icon {
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .sidebar-close-btn {
   background: transparent;
   border: none;
-  font-size: 16px;
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
+  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -680,17 +680,17 @@ function scrollToHeading(item: TocItem) {
 .sidebar-menu-strip {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
   background-color: rgba(0, 0, 0, 0.015);
   flex-wrap: wrap;
 }
 
 .menu-pill {
-  font-size: 12px;
-  padding: 3px 7px;
-  border-radius: 4px;
+  font-size: 13.5px;
+  padding: 4px 8px;
+  border-radius: 5px;
   cursor: pointer;
   color: var(--titleBarTextColor, #444);
   user-select: none;
@@ -704,8 +704,8 @@ function scrollToHeading(item: TocItem) {
 .sidebar-mode-toggles {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 8px 10px;
+  gap: 5px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
 }
 
@@ -714,13 +714,13 @@ function scrollToHeading(item: TocItem) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 2px;
-  border-radius: 6px;
+  padding: 7px 3px;
+  border-radius: 7px;
   border: 1px solid var(--borderColor, #e5e6e8);
   background-color: var(--editorBgColor, #ffffff);
   cursor: pointer;
   color: var(--editorColor, #333333);
-  font-size: 11px;
+  font-size: 12.5px;
   transition: background-color 0.15s, border-color 0.15s;
 }
 
@@ -736,12 +736,12 @@ function scrollToHeading(item: TocItem) {
 }
 
 .toggle-icon {
-  font-size: 13px;
-  margin-bottom: 2px;
+  font-size: 15px;
+  margin-bottom: 3px;
 }
 
 .toggle-label {
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .panel-section {
