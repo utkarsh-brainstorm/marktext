@@ -246,7 +246,7 @@ public class MainActivity extends Activity {
             try {
                 InputStream is = getAssets().open(path);
                 String mime = LocalAssetServer.getMimeType(path);
-                String encoding = mime.contains("charset=utf-8") ? "UTF-8" : null;
+                String encoding = (mime.startsWith("text/") || mime.equals("application/javascript") || mime.equals("application/json")) ? "UTF-8" : null;
                 Map<String, String> headers = new HashMap<>();
                 headers.put("Access-Control-Allow-Origin", "*");
                 headers.put("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");

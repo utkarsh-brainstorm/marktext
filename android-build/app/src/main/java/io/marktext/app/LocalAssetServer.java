@@ -147,7 +147,7 @@ public class LocalAssetServer {
                 if (!path.contains(".") && !path.startsWith("assets/")) {
                     try (InputStream assetIn = assetManager.open("index.html")) {
                         byte[] data = readStream(assetIn);
-                        sendResponse(out, 200, "OK", "text/html; charset=utf-8", data);
+                        sendResponse(out, 200, "OK", "text/html", data);
                         socket.close();
                         return;
                     } catch (IOException ignored) {}
@@ -185,8 +185,12 @@ public class LocalAssetServer {
     }
 
     private void sendResponse(OutputStream out, int code, String phrase, String mime, byte[] data) throws IOException {
+        String contentType = mime;
+        if (mime.startsWith("text/") || mime.equals("application/javascript") || mime.equals("application/json")) {
+            contentType = mime + "; charset=utf-8";
+        }
         String headers = "HTTP/1.1 " + code + " " + phrase + "\r\n"
-                + "Content-Type: " + mime + "\r\n"
+                + "Content-Type: " + contentType + "\r\n"
                 + "Content-Length: " + data.length + "\r\n"
                 + "Access-Control-Allow-Origin: *\r\n"
                 + "Cache-Control: no-cache\r\n"
@@ -199,10 +203,10 @@ public class LocalAssetServer {
 
     public static String getMimeType(String path) {
         String lower = path.toLowerCase();
-        if (lower.endsWith(".html")) return "text/html; charset=utf-8";
-        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript; charset=utf-8";
-        if (lower.endsWith(".css")) return "text/css; charset=utf-8";
-        if (lower.endsWith(".json")) return "application/json; charset=utf-8";
+        if (lower.endsWith(".html")) return "text/html";
+        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".json")) return "application/json";
         if (lower.endsWith(".svg")) return "image/svg+xml";
         if (lower.endsWith(".png")) return "image/png";
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
