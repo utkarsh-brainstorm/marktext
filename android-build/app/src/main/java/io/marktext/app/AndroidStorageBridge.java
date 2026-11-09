@@ -159,6 +159,16 @@ public class AndroidStorageBridge {
         return array.toString();
     }
 
+    private boolean isSupportedTextFile(String name) {
+        if (name == null) return false;
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".md") || lower.endsWith(".markdown") ||
+               lower.endsWith(".mdown") || lower.endsWith(".mmd") ||
+               lower.endsWith(".mkd") || lower.endsWith(".mdwn") ||
+               lower.endsWith(".mdtxt") || lower.endsWith(".mdtext") ||
+               lower.endsWith(".text") || lower.endsWith(".txt");
+    }
+
     @JavascriptInterface
     public String readFile(String subpath) {
         JSONObject res = new JSONObject();
@@ -166,6 +176,11 @@ public class AndroidStorageBridge {
             File file = resolveFile(subpath);
             if (!file.exists() || file.isDirectory()) {
                 res.put("error", "File not found: " + subpath);
+                return res.toString();
+            }
+
+            if (!isSupportedTextFile(file.getName())) {
+                res.put("error", "Unsupported file type: \"" + file.getName() + "\". Only Markdown (.md) and plain text (.txt) files can be opened.");
                 return res.toString();
             }
 
@@ -468,6 +483,20 @@ public class AndroidStorageBridge {
     public void printPage() {
         if (context instanceof MainActivity) {
             ((MainActivity) context).printDocument();
+        }
+    }
+
+    @JavascriptInterface
+    public void shareDocument(String filename, String content, String mimeType) {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).shareTextDocument(filename, content);
+        }
+    }
+
+    @JavascriptInterface
+    public void sharePdf(String title) {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).sharePdfDocument(title);
         }
     }
 

@@ -17,6 +17,8 @@ declare global {
       saveImageBase64(filename: string, base64: string): string
       exportFile(filename: string, content: string): string
       printPage(): void
+      shareDocument(filename: string, content: string, mimeType: string): void
+      sharePdf(title: string): void
       showToast(message: string): void
     }
   }
@@ -314,5 +316,59 @@ export const api = {
     })
     if (!response.ok) throw new Error('Failed to export PDF')
     return response.text()
+  },
+
+  async shareDocument(filename: string, content: string, mimeType = 'text/markdown'): Promise<void> {
+    if (window.AndroidBridge) {
+      window.AndroidBridge.shareDocument(filename, content, mimeType)
+      return
+    }
+
+    if (navigator.share) {
+      try {
+        const file = new File([content], filename, { type: mimeType })
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: filename
+          })
+          return
+        }
+      } catch (err: any) {
+        if (err.name === 'AbortError') return
+      }
+    }
+
+    // Fallback: download the file
+    const blob = new Blob([content], { type: mimeType })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  },
+
+  async sharePdf(title: string, htmlContent: string): Promise<void> {
+    if (window.AndroidBridge) {
+      window.AndroidBridge.sharePdf(title)
+      return
+    }
+
+    // Web fallback: open print dialog
+    const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;padding:24px;line-height:1.6;color:#333;background:#fff;}@media print{@page{margin:15mm;}}</style></head><body>${htmlContent}</body></html>`
+    const printWin = window.open('', '_blank')
+    if (printWin) {
+      printWin.document.write(fullHtml)
+      printWin.document.close()
+      printWin.focus()
+      setTimeout(() => {
+        printWin.print()
+      }, 500)
+    } else {
+      window.print()
+    }
   }
 }

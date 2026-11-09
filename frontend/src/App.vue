@@ -5,12 +5,12 @@
     @dragover.prevent
     @drop="handleWindowFileDrop"
   >
-    <!-- Hidden Local File Input for opening files from user device (*/* ensures all markdown files are selectable on Android) -->
+    <!-- Hidden Local File Input with validation for Markdown and plain text files -->
     <input
       ref="localFileInputRef"
       type="file"
       multiple
-      accept="*/*"
+      accept=".md,.markdown,.mdown,.mmd,.mkd,.mdwn,.mdtxt,.mdtext,.txt,.text,text/markdown,text/plain,*/*"
       style="display: none"
       @change="handleLocalFileSelect"
     />
@@ -149,7 +149,7 @@ import RecentFilesDialog from '@/components/RecentFilesDialog.vue'
 import RecoveryPrompt from '@/components/RecoveryPrompt.vue'
 import logoUrl from '@/assets/logo.png'
 
-import { useEditorStore } from '@/stores/editor'
+import { useEditorStore, isSupportedFile } from '@/stores/editor'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { usePreferencesStore } from '@/stores/preferences'
 import { ElMessage } from 'element-plus'
@@ -240,13 +240,28 @@ async function handleLocalFileSelect(e: Event) {
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i]
+    if (!isSupportedFile(file.name)) {
+      ElMessage.error(`Cannot open "${file.name}": Unsupported file type. MarkText only supports Markdown (.md, .markdown) and plain text (.txt) files.`)
+      continue
+    }
     await openLocalFile(file)
   }
 }
 
 async function openLocalFile(file: File) {
+  if (!isSupportedFile(file.name)) {
+    ElMessage.error(`Cannot open "${file.name}": Unsupported format. Only Markdown and plain text files are allowed.`)
+    return
+  }
+
   try {
     const text = await file.text()
+    // Quick validation against binary files
+    if (text.includes('\0')) {
+      ElMessage.error(`Cannot open "${file.name}": Binary file content detected.`)
+      return
+    }
+
     editorStore.newDocument(text, file.name)
     try {
       await workspaceStore.createFile(file.name, text)
@@ -261,13 +276,19 @@ function handleWindowFileDrop(e: DragEvent) {
   const files = e.dataTransfer?.files
   if (!files || files.length === 0) return
 
+  let openedAny = false
   for (let i = 0; i < files.length; i++) {
     const file = files[i]
-    if (file.name.endsWith('.md') || file.name.endsWith('.txt') || file.name.endsWith('.markdown')) {
+    if (isSupportedFile(file.name)) {
       e.preventDefault()
       openLocalFile(file)
-      return
+      openedAny = true
+    } else {
+      ElMessage.error(`Cannot open "${file.name}": Only Markdown (.md) and plain text (.txt) files are supported.`)
     }
+  }
+  if (openedAny) {
+    e.preventDefault()
   }
 }
 
@@ -418,8 +439,6 @@ onBeforeUnmount(() => {
   color: var(--editorColor, #333333);
   -webkit-text-size-adjust: 100% !important;
   text-size-adjust: 100% !important;
-  padding-right: env(safe-area-inset-right, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .main-body {
@@ -625,7 +644,9 @@ kbd {
     height: auto;
   }
   .editor-viewport {
-    height: calc(100% - 32px);
+    height: 100%;
+    min-height: 0;
+    flex: 1;
   }
   .empty-card {
     padding: 18px 12px;

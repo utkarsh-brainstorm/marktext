@@ -9,6 +9,17 @@ export interface TocItem {
   slug: string
 }
 
+export const SUPPORTED_EXTENSIONS = [
+  '.md', '.markdown', '.mdown', '.mmd', '.mkd', '.mdwn',
+  '.mdtxt', '.mdtext', '.text', '.txt'
+]
+
+export function isSupportedFile(filename: string): boolean {
+  if (!filename) return false
+  const lower = filename.toLowerCase().trim()
+  return SUPPORTED_EXTENSIONS.some((ext) => lower.endsWith(ext))
+}
+
 let autosaveTimer: any = null
 
 function calculateWordCount(text: string) {
@@ -130,6 +141,10 @@ export const useEditorStore = defineStore('editor', {
     },
 
     async openDocument(path: string): Promise<TabState> {
+      if (!isSupportedFile(path)) {
+        throw new Error(`Unsupported file type: "${path}". MarkText only supports Markdown (.md) and plain text (.txt) files.`)
+      }
+
       // Check if already open
       const existing = this.tabs.find((t) => t.path === path)
       if (existing) {

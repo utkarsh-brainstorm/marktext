@@ -11,9 +11,13 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
 import android.print.PrintManager;
 import android.provider.Settings;
 import android.util.Log;
@@ -26,6 +30,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -49,16 +54,22 @@ public class MainActivity extends Activity {
         // Zero permission prompt on startup!
         // Start immediately with app storage, permission only requested on-demand in About dialog.
 
+        // Avoid FileUriExposedException on older share targets
+        try {
+            android.os.StrictMode.VmPolicy.Builder builder = new android.os.StrictMode.VmPolicy.Builder();
+            android.os.StrictMode.setVmPolicy(builder.build());
+        } catch (Exception ignored) {}
+
         // Initialize workspace
         workspaceDir = initWorkspace();
 
-        // Create WebView with dark theme background
+        // Create WebView with dark theme background fitting flush to the display (no box padding)
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1e1e1e"));
         webView.setScrollBarStyle(android.view.View.SCROLLBARS_INSIDE_OVERLAY);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
-        webView.setFitsSystemWindows(true);
+        webView.setFitsSystemWindows(false);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -248,6 +259,59 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Print failed", e);
+            }
+        });
+    }
+
+    public void shareTextDocument(String filename, String content) {
+        runOnUiThread(() -> {
+            try {
+                String safeName = (filename != null && !filename.trim().isEmpty()) ? filename.trim() : "Document.md";
+                if (!safeName.contains(".")) {
+                    safeName += ".md";
+                }
+                File cacheDir = getCacheDir();
+                File file = new File(cacheDir, safeName);
+                try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+                    writer.write(content != null ? content : "");
+                    writer.flush();
+                }
+                shareUriFile(file, "text/markdown", "Share Markdown Document");
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to share markdown", e);
+                Toast.makeText(this, "Could not share document: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    public void sharePdfDocument(String title) {
+        runOnUiThread(() -> {
+            try {
+                Toast.makeText(this, "Select 'Save as PDF' to export or share your document", Toast.LENGTH_LONG).show();
+                printDocument();
+            } catch (Exception e) {
+                Log.e(TAG, "Share PDF failed", e);
+            }
+        });
+    }
+
+    public void shareUriFile(File file, String mimeType, String chooserTitle) {
+        runOnUiThread(() -> {
+            try {
+                Uri uri = Uri.parse("content://" + ShareFileProvider.AUTHORITY + "/" + file.getName());
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType(mimeType);
+                intent.putExtra(Intent.EXTRA_STREAM, uri);
+                intent.putExtra(Intent.EXTRA_SUBJECT, file.getName());
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                Intent chooser = Intent.createChooser(intent, chooserTitle);
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to share file: " + file.getName(), e);
+                Toast.makeText(this, "Could not open share menu: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }

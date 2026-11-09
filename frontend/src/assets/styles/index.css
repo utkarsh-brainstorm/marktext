@@ -158,26 +158,32 @@ html.light {
   --el-border-color: #dcdfe6;
 }
 
-::-webkit-scrollbar,
+/* Custom minimal, easy to use scrollbar across all platforms */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: var(--floatHoverColor);
-}
-
-::-webkit-scrollbar:vertical {
-  width: 12px;
-}
-
-.document-body .editor-component::-webkit-scrollbar:vertical,
-.document-body .source-code::-webkit-scrollbar:vertical {
-  width: 8px;
+  background: transparent !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--editorColor30);
+  background: rgba(128, 128, 128, 0.35) !important;
+  border-radius: 999px !important;
+  transition: background 0.2s ease;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--editorColor50);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: rgba(128, 128, 128, 0.65) !important;
 }
 
 :focus {
@@ -221,20 +227,6 @@ body {
   overflow: hidden;
   background: transparent !important;
   caret-color: var(--editorColor);
-}
-
-body {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  box-sizing: border-box;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
 }
 
 .icon {
@@ -593,13 +585,13 @@ button.button-primary:not(.custom):focus,
 
 /* Math formula sizing and vertical placement - perfectly aligns baseline with text */
 .katex {
-  font-size: 1.15em !important;
+  font-size: 1.03em !important;
   line-height: 1 !important;
   vertical-align: -0.1em !important;
 }
 
 .katex-display {
-  font-size: 1.25em !important;
+  font-size: 1.12em !important;
   margin: 0.6em 0 !important;
   overflow-x: auto;
   overflow-y: hidden;
@@ -629,6 +621,7 @@ span.mu-math-render {
 .mu-inline-math .katex,
 .mu-inline-rule .katex {
   display: inline-block !important;
+  font-size: 1.03em !important;
   vertical-align: -0.1em !important;
   line-height: 1 !important;
   white-space: nowrap !important;
@@ -641,7 +634,7 @@ span.mu-math-render {
 }
 
 .mu-math-block .mu-math-preview .katex-display {
-  font-size: 1.25em !important;
+  font-size: 1.12em !important;
   margin: 0.5em 0 !important;
 }
 

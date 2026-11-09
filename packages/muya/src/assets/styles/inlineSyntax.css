@@ -335,6 +335,7 @@ div .mu-math-error,
 .mu-math > .mu-math-render .katex {
     white-space: nowrap;
     vertical-align: baseline;
+    font-size: 1.03em;
 }
 
 .mu-hide.mu-math.mu-display-math {
