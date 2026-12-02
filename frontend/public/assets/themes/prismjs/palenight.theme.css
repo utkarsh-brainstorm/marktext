@@ -3,6 +3,8 @@
  * Based on Material Palenight
  */
 
+pre.mu-code-block,
+pre.mu-code-block code.mu-code,
 code[class*='language-'],
 pre.ag-paragraph {
   color: #a6accd;
@@ -27,7 +29,9 @@ pre.ag-paragraph {
   border-radius: 0.3em;
 }
 
-:not(pre) > code[class*='language-'],
+:not(pre) > pre.mu-code-block,
+pre.mu-code-block code.mu-code,
+code[class*='language-'],
 pre.ag-paragraph {
   background: #292d3e;
 }

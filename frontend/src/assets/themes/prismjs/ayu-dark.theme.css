@@ -3,6 +3,8 @@
  * Based on https://github.com/ayu-theme/ayu-colors
  */
 
+pre.mu-code-block,
+pre.mu-code-block code.mu-code,
 code[class*='language-'],
 pre.ag-paragraph {
   color: #bfbdb6;
@@ -27,7 +29,9 @@ pre.ag-paragraph {
   border-radius: 0.3em;
 }
 
-:not(pre) > code[class*='language-'],
+:not(pre) > pre.mu-code-block,
+pre.mu-code-block code.mu-code,
+code[class*='language-'],
 pre.ag-paragraph {
   background: #0a0e14;
 }

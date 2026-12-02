@@ -65,15 +65,16 @@ em.mu-inline-rule {
 /* inline code */
 code.mu-inline-rule {
     margin: 0;
-    padding: 0.2em 0.4em;
+    padding: 0.16em 0.42em;
 
     color: var(--editor-color);
-    font-size: 0.8em;
+    font-size: 0.86em;
     font-family: var(--mu-code-font-family, var(--mu-default-code-font-family));
     white-space: pre-wrap;
+    overflow-wrap: break-word;
 
     background-color: var(--code-block-bg-color);
-    border-radius: 3px;
+    border-radius: 4px;
 }
 
 /* GitLab inline diff, matching GitLab's own `.idiff` rendering: a coloured
@@ -334,8 +335,9 @@ div .mu-math-error,
 /* Inline math */
 .mu-math > .mu-math-render .katex {
     white-space: nowrap;
-    vertical-align: baseline;
+    vertical-align: -0.06em;
     font-size: 1.03em;
+    line-height: 1;
 }
 
 .mu-hide.mu-math.mu-display-math {

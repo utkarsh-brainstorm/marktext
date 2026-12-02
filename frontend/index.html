@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -18,6 +18,7 @@
         max-height: 100%;
         box-sizing: border-box;
         overflow: hidden;
+        background-color: #282c34;
         -webkit-text-size-adjust: 100% !important;
         -moz-text-size-adjust: 100% !important;
         text-size-adjust: 100% !important;
@@ -48,24 +49,28 @@
           closeBtn.style.cssText = 'float:right;background:#fff;color:#8b0000;border:none;padding:2px 8px;font-weight:bold;cursor:pointer;border-radius:3px;margin-bottom:4px;';
           closeBtn.onclick = function() { box.style.display = 'none'; };
           box.appendChild(closeBtn);
-          var pre = document.createElement('div');
-          pre.id = 'debug-error-content';
-          box.appendChild(pre);
-          document.body ? document.body.appendChild(box) : document.documentElement.appendChild(box);
+          (document.body || document.documentElement).appendChild(box);
         }
-        var content = document.getElementById('debug-error-content');
-        if (content) content.innerText += '\n' + msg;
+        var p = document.createElement('div');
+        p.style.marginTop = '4px';
+        p.innerText = msg;
+        box.appendChild(p);
       }
       window.addEventListener('error', function(e) {
         showDebugError('[Window Error] ' + (e.message || e.error || e) + ' at ' + (e.filename || '') + ':' + (e.lineno || ''));
       });
       window.addEventListener('unhandledrejection', function(e) {
-        showDebugError('[Unhandled Rejection] ' + (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e));
+        showDebugError('[Promise Error] ' + (e.reason ? (e.reason.stack || e.reason.message || e.reason) : e));
       });
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#282c34;color:#9da5b4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <img src="./logo.png" alt="MarkText" style="width:60px;height:60px;border-radius:14px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,0,0,0.35);" />
+        <div style="font-size:15px;font-weight:600;letter-spacing:0.4px;">MarkText</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,29 +1,31 @@
 import { defineStore } from 'pinia'
-import { api } from '@/api'
-import type { TabState, RecoverySnapshot } from '@shared/types'
+import { api, type ExternalFilePayload } from '@/api'
+import {
+  SUPPORTED_TEXT_EXTENSIONS,
+  isSupportedTextFilename,
+  type TabState,
+  type RecoverySnapshot
+} from '@shared/types'
 import { usePreferencesStore } from './preferences'
+
+export { SUPPORTED_TEXT_EXTENSIONS, isSupportedTextFilename }
+
+export function isSupportedFile(filename: string): boolean {
+  return isSupportedTextFilename(filename)
+}
 
 export interface TocItem {
   lvl: number
   content: string
   slug: string
-}
-
-export const SUPPORTED_EXTENSIONS = [
-  '.md', '.markdown', '.mdown', '.mmd', '.mkd', '.mdwn',
-  '.mdtxt', '.mdtext', '.text', '.txt'
-]
-
-export function isSupportedFile(filename: string): boolean {
-  if (!filename) return false
-  const lower = filename.toLowerCase().trim()
-  return SUPPORTED_EXTENSIONS.some((ext) => lower.endsWith(ext))
+  index: number
+  line: number
 }
 
 let autosaveTimer: any = null
 
 function calculateWordCount(text: string) {
-  const lines = text.split('\n').length
+  const lines = text ? text.split('\n').length : 0
   const characters = text.length
   const words = (text.trim().match(/\S+/g) || []).length
   return { words, lines, characters }
@@ -33,9 +35,11 @@ function extractToc(markdown: string): TocItem[] {
   const items: TocItem[] = []
   const lines = markdown.split('\n')
   let inCodeBlock = false
+  let headingIdx = 0
 
-  for (const line of lines) {
-    if (line.trim().startsWith('```')) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.trim().startsWith('```') || line.trim().startsWith('~~~')) {
       inCodeBlock = !inCodeBlock
       continue
     }
@@ -44,12 +48,12 @@ function extractToc(markdown: string): TocItem[] {
     const match = line.match(/^(#{1,6})\s+(.+)$/)
     if (match) {
       const lvl = match[1].length
-      const content = match[2].trim()
+      const content = match[2].replace(/\s+#+\s*$/, '').trim()
       const slug = content
         .toLowerCase()
         .replace(/[^\w\s-]/g, '')
         .replace(/\s+/g, '-')
-      items.push({ lvl, content, slug })
+      items.push({ lvl, content, slug, index: headingIdx++, line: i + 1 })
     }
   }
   return items
@@ -60,18 +64,19 @@ const ACTIVE_TAB_STORAGE_KEY = 'marktext_active_tab'
 
 function saveTabsToStorage(tabs: TabState[], activeTabId: string) {
   try {
-    const data = tabs.map(t => ({
+    const data = tabs.map((t) => ({
       id: t.id,
       path: t.path,
       filename: t.filename,
       markdown: t.markdown,
       isModified: t.isModified,
-      isSaved: t.isSaved
+      isSaved: t.isSaved,
+      externalUri: t.externalUri || ''
     }))
     localStorage.setItem(TABS_STORAGE_KEY, JSON.stringify(data))
     localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, activeTabId)
   } catch (e) {
-    console.warn('Failed to save tabs to localStorage:', e)
+    console.warn('Failed to save tabs from localStorage:', e)
   }
 }
 
@@ -89,10 +94,11 @@ function loadTabsFromStorage(): { tabs: TabState[]; activeTabId: string } | null
           markdown: t.markdown || '',
           isModified: !!t.isModified,
           isSaved: !!t.isSaved,
+          externalUri: t.externalUri || undefined,
           wordCount: calculateWordCount(t.markdown || '')
         }))
-        const activeTabId = tabs.some(t => t.id === savedActiveId)
-          ? (savedActiveId || tabs[0].id)
+        const activeTabId = tabs.some((t) => t.id === savedActiveId)
+          ? savedActiveId || tabs[0].id
           : tabs[0].id
         return { tabs, activeTabId }
       }
@@ -109,7 +115,8 @@ export const useEditorStore = defineStore('editor', {
     activeTabId: '',
     recoverySnapshots: [] as RecoverySnapshot[],
     toc: [] as TocItem[],
-    isSaving: false
+    isSaving: false,
+    lastSavedAt: ''
   }),
 
   getters: {
@@ -142,11 +149,12 @@ export const useEditorStore = defineStore('editor', {
 
     async openDocument(path: string): Promise<TabState> {
       if (!isSupportedFile(path)) {
-        throw new Error(`Unsupported file type: "${path}". MarkText only supports Markdown (.md) and plain text (.txt) files.`)
+        throw new Error(
+          `Unsupported file type: "${path}". MarkText supports Markdown (.md, .markdown) and plain text (.txt) files.`
+        )
       }
 
-      // Check if already open
-      const existing = this.tabs.find((t) => t.path === path)
+      const existing = this.tabs.find((t) => t.path === path && !t.externalUri)
       if (existing) {
         this.activeTabId = existing.id
         this.updateTocAndWordCount(existing.markdown)
@@ -175,6 +183,41 @@ export const useEditorStore = defineStore('editor', {
       return tab
     },
 
+    openExternalDocument(payload: ExternalFilePayload): TabState {
+      if (payload.external_uri) {
+        const existing = this.tabs.find((t) => t.externalUri === payload.external_uri)
+        if (existing) {
+          existing.markdown = payload.content
+          existing.wordCount = calculateWordCount(payload.content)
+          existing.isModified = false
+          existing.isSaved = true
+          this.activeTabId = existing.id
+          this.updateTocAndWordCount(existing.markdown)
+          this.persist()
+          return existing
+        }
+      }
+
+      const tabId = 'tab_' + Math.random().toString(36).substring(2, 9)
+      const filename = payload.name || 'Document.md'
+      const tab: TabState = {
+        id: tabId,
+        path: payload.external_uri ? '' : filename,
+        filename,
+        markdown: payload.content || '',
+        isModified: false,
+        isSaved: true,
+        externalUri: payload.external_uri || undefined,
+        wordCount: calculateWordCount(payload.content || '')
+      }
+
+      this.tabs.push(tab)
+      this.activeTabId = tabId
+      this.updateTocAndWordCount(tab.markdown)
+      this.persist()
+      return tab
+    },
+
     newDocument(initialMarkdown = '', targetPath = ''): TabState {
       const tabId = 'tab_' + Math.random().toString(36).substring(2, 9)
       const filename = targetPath ? targetPath.split('/').pop() || 'Untitled.md' : 'Untitled.md'
@@ -185,7 +228,7 @@ export const useEditorStore = defineStore('editor', {
         path: targetPath,
         filename,
         markdown: initialMarkdown,
-        isModified: initialMarkdown.length > 0,
+        isModified: initialMarkdown.length > 0 && !targetPath,
         isSaved: false,
         wordCount
       }
@@ -210,10 +253,7 @@ export const useEditorStore = defineStore('editor', {
       const index = this.tabs.findIndex((t) => t.id === tabId)
       if (index === -1) return
 
-      const tab = this.tabs[index]
       this.tabs.splice(index, 1)
-
-      // Clean up recovery snapshot
       api.deleteRecovery(tabId).catch(() => {})
 
       if (this.activeTabId === tabId) {
@@ -229,11 +269,32 @@ export const useEditorStore = defineStore('editor', {
       this.persist()
     },
 
+    syncRenamedPath(oldPath: string, newPath: string) {
+      const prefix = oldPath + '/'
+      for (const tab of this.tabs) {
+        if (tab.path === oldPath) {
+          tab.path = newPath
+          tab.filename = newPath.split('/').pop() || newPath
+        } else if (tab.path.startsWith(prefix)) {
+          tab.path = newPath + tab.path.slice(oldPath.length)
+        }
+      }
+      this.persist()
+    },
+
+    syncDeletedPath(deletedPath: string) {
+      const prefix = deletedPath + '/'
+      const affectedIds = this.tabs
+        .filter((t) => t.path === deletedPath || t.path.startsWith(prefix))
+        .map((t) => t.id)
+      for (const id of affectedIds) {
+        this.closeTab(id)
+      }
+    },
+
     updateContent(tabId: string, markdown: string) {
       const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab) return
-
-      if (tab.markdown === markdown) return
+      if (!tab || tab.markdown === markdown) return
 
       tab.markdown = markdown
       tab.isModified = true
@@ -244,8 +305,6 @@ export const useEditorStore = defineStore('editor', {
       }
 
       this.persist()
-
-      // Schedule Autosave and Recovery snapshot
       this.scheduleAutosave(tab)
     },
 
@@ -256,15 +315,14 @@ export const useEditorStore = defineStore('editor', {
     scheduleAutosave(tab: TabState) {
       const prefs = usePreferencesStore()
 
-      // Save recovery snapshot immediately
-      api.saveRecovery(tab.id, tab.path, tab.markdown, tab.filename).catch(() => {})
+      api.saveRecovery(tab.id, tab.path || tab.externalUri || '', tab.markdown, tab.filename).catch(() => {})
 
-      if (!prefs.settings.autosave || !tab.path) return
+      if (!prefs.settings.autosave || (!tab.path && !tab.externalUri)) return
 
       if (autosaveTimer) clearTimeout(autosaveTimer)
       autosaveTimer = setTimeout(() => {
-        if (tab.isModified && tab.path) {
-          this.saveDocument(tab.id)
+        if (tab.isModified && (tab.path || tab.externalUri)) {
+          this.saveDocument(tab.id).catch(() => {})
         }
       }, prefs.settings.autosaveInterval * 1000)
     },
@@ -273,18 +331,37 @@ export const useEditorStore = defineStore('editor', {
       const tab = this.tabs.find((t) => t.id === tabId)
       if (!tab) return false
 
-      if (!tab.path) {
-        // Needs a path (save as)
-        return false
+      // Save external Android content:// URI directly if opened via "Open with"
+      if (tab.externalUri && !tab.path) {
+        this.isSaving = true
+        try {
+          const res = await api.writeExternalFile(tab.externalUri, tab.filename, tab.markdown)
+          if (!res.saved_in_place && res.path) {
+            tab.path = res.path
+            tab.externalUri = undefined
+          }
+          tab.isModified = false
+          tab.isSaved = true
+          this.lastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          this.persist()
+          await api.deleteRecovery(tabId)
+          return true
+        } finally {
+          this.isSaving = false
+        }
       }
+
+      const targetPath = tab.path || tab.filename
+      if (!targetPath) return false
 
       this.isSaving = true
       try {
-        await api.writeFile(tab.path, tab.markdown)
+        const res = await api.writeFile(targetPath, tab.markdown)
+        tab.path = res.path || targetPath
         tab.isModified = false
         tab.isSaved = true
+        this.lastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         this.persist()
-        // Clear recovery snapshot on clean save
         await api.deleteRecovery(tabId)
         return true
       } catch (err) {
@@ -302,14 +379,14 @@ export const useEditorStore = defineStore('editor', {
 
     autosaveTick() {
       const active = this.activeTab
-      if (active && active.isModified && active.path && !this.isSaving) {
+      if (active && active.isModified && (active.path || active.externalUri) && !this.isSaving) {
         this.saveDocument(active.id).catch(() => {})
       }
     },
 
     async saveAll(): Promise<void> {
       for (const tab of this.tabs) {
-        if (tab.isModified && tab.path) {
+        if (tab.isModified && (tab.path || tab.externalUri)) {
           await this.saveDocument(tab.id)
         }
       }
@@ -329,7 +406,6 @@ export const useEditorStore = defineStore('editor', {
       tab.filename = snapshot.title || snapshot.pathname.split('/').pop() || 'Recovered.md'
       tab.isModified = true
       tab.isSaved = false
-      // Remove from pending list
       this.recoverySnapshots = this.recoverySnapshots.filter((s) => s.id !== snapshot.id)
       api.deleteRecovery(snapshot.id).catch(() => {})
     },

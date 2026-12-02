@@ -3,6 +3,8 @@
  * Based on https://github.com/nyoom-engineering/oxocarbon.nvim
  */
 
+pre.mu-code-block,
+pre.mu-code-block code.mu-code,
 code[class*='language-'],
 pre.ag-paragraph {
   color: #f2f4f8;
@@ -27,7 +29,9 @@ pre.ag-paragraph {
   border-radius: 0.3em;
 }
 
-:not(pre) > code[class*='language-'],
+:not(pre) > pre.mu-code-block,
+pre.mu-code-block code.mu-code,
+code[class*='language-'],
 pre.ag-paragraph {
   background: #262626;
 }

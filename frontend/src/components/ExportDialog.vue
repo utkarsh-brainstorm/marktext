@@ -8,49 +8,67 @@
     destroy-on-close
   >
     <div class="export-options">
-      <div class="option-row">
-        <label>Format:</label>
-        <el-radio-group v-model="exportFormat">
-          <el-radio label="md">Markdown (.md)</el-radio>
-          <el-radio label="pdf">PDF</el-radio>
-          <el-radio label="html">HTML</el-radio>
-        </el-radio-group>
+      <div class="option-block">
+        <label class="option-label">Format</label>
+        <div class="format-pills">
+          <button
+            class="format-pill"
+            :class="{ active: exportFormat === 'md' }"
+            @click="exportFormat = 'md'"
+          >
+            <span class="fmt-icon">📝</span>
+            <span>Markdown (.md)</span>
+          </button>
+          <button
+            class="format-pill"
+            :class="{ active: exportFormat === 'pdf' }"
+            @click="exportFormat = 'pdf'"
+          >
+            <span class="fmt-icon">📑</span>
+            <span>PDF Document</span>
+          </button>
+          <button
+            class="format-pill"
+            :class="{ active: exportFormat === 'html' }"
+            @click="exportFormat = 'html'"
+          >
+            <span class="fmt-icon">🌐</span>
+            <span>HTML Page</span>
+          </button>
+        </div>
       </div>
 
-      <div v-if="exportFormat === 'html' || exportFormat === 'pdf'" class="option-row">
-        <label>Theme:</label>
-        <el-select v-model="exportTheme" style="width: 200px">
-          <el-option label="Light (Default)" value="light" />
-          <el-option label="Academic" value="academic" />
-          <el-option label="Liber" value="liber" />
-          <el-option label="Dark" value="dark" />
+      <div v-if="exportFormat === 'html' || exportFormat === 'pdf'" class="option-block">
+        <label class="option-label">Document Theme</label>
+        <el-select v-model="exportTheme" style="width: 100%">
+          <el-option label="Light (Clean Standard)" value="light" />
+          <el-option label="Academic (Serif Paper)" value="academic" />
+          <el-option label="Liber (Minimal)" value="liber" />
+          <el-option label="Dark (Night)" value="dark" />
         </el-select>
       </div>
 
-      <div class="share-hint-box" v-if="exportFormat === 'md'">
-        <span>💡 <strong>Share</strong> will open the Android share menu with the <code>.md</code> file attached (for WhatsApp, Telegram, Gmail, Drive, etc.).</span>
-      </div>
-      <div class="share-hint-box" v-else-if="exportFormat === 'pdf'">
-        <span>💡 <strong>Share</strong> opens Android print / share spooler where you can directly save or share as PDF.</span>
+      <div class="share-hint-box">
+        <template v-if="exportFormat === 'md'">
+          📲 <strong>Share</strong> sends the raw <code>.md</code> file directly via Android Share (WhatsApp, Telegram, Gmail, Drive).
+        </template>
+        <template v-else-if="exportFormat === 'pdf'">
+          📲 <strong>Share</strong> renders a paginated PDF directly to Android Share, or tap <strong>Save / Print</strong> for custom paper settings.
+        </template>
+        <template v-else>
+          🌐 Produces a self-contained offline HTML document with KaTeX math &amp; syntax highlighting embedded.
+        </template>
       </div>
     </div>
 
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="visible = false">Cancel</el-button>
-        <el-button
-          type="success"
-          :loading="isSharing"
-          @click="handleShare"
-        >
+        <el-button type="success" :loading="isSharing" @click="handleShare">
           📲 Share
         </el-button>
-        <el-button
-          type="primary"
-          :loading="isExporting"
-          @click="handleExport"
-        >
-          💾 Save / Export
+        <el-button type="primary" :loading="isExporting" @click="handleExport">
+          {{ exportFormat === 'pdf' ? '🖨 Save / Print PDF' : '💾 Save / Export' }}
         </el-button>
       </div>
     </template>
@@ -78,13 +96,43 @@ function open() {
 
 defineExpose({ open })
 
-async function generateHtmlBody(markdown: string): Promise<string> {
+function buildThemeCss(theme: string): string {
+  const base =
+    'body{margin:0;padding:24px;} .markdown-body{max-width:860px;margin:0 auto;} ' +
+    '@media print{body{padding:0;} @page{margin:14mm;}}'
+  if (theme === 'dark') {
+    return (
+      base +
+      ' html,body{background:#1e222a;color:#d4dae3;} .markdown-body{background:#1e222a;color:#d4dae3;} ' +
+      '.markdown-body pre,.markdown-body code{background:#282c34;color:#abb2bf;} ' +
+      '.markdown-body th,.markdown-body td{border-color:#353c48;}'
+    )
+  }
+  if (theme === 'academic') {
+    return (
+      base +
+      ' .markdown-body{font-family:Georgia,"Times New Roman",serif;line-height:1.7;}'
+    )
+  }
+  if (theme === 'liber') {
+    return (
+      base +
+      ' html,body{background:#fdfcf9;color:#2c2a29;} .markdown-body{background:#fdfcf9;color:#2c2a29;}'
+    )
+  }
+  return base
+}
+
+async function generateStandaloneHtml(markdown: string, title: string, theme: string): Promise<string> {
   try {
     const mdToHtml = new MarkdownToHtml(markdown)
-    const res = await mdToHtml.generate()
-    return res.html || res
+    return await mdToHtml.generate({
+      title,
+      extraCSS: buildThemeCss(theme),
+      inlineStyles: true
+    })
   } catch {
-    return `<div class="markdown-body">${markdown}</div>`
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>${buildThemeCss(theme)}</style></head><body><article class="markdown-body"><pre>${markdown}</pre></article></body></html>`
   }
 }
 
@@ -94,20 +142,19 @@ async function handleShare() {
 
   isSharing.value = true
   try {
-    const title = currentTab.filename.replace(/\.md$/i, '')
+    const title = currentTab.filename.replace(/\.[^.]+$/, '') || 'Document'
 
     if (exportFormat.value === 'md') {
       await api.shareDocument(`${title}.md`, currentTab.markdown, 'text/markdown')
-      ElMessage.success('Opening share menu for Markdown document...')
+      ElMessage.success('Opening share sheet for Markdown...')
     } else if (exportFormat.value === 'pdf') {
-      const htmlBody = await generateHtmlBody(currentTab.markdown)
-      await api.sharePdf(title, htmlBody)
-      ElMessage.success('Opening PDF export & share...')
-    } else if (exportFormat.value === 'html') {
-      const htmlBody = await generateHtmlBody(currentTab.markdown)
-      const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;padding:24px;line-height:1.6;color:#333;background:#fff;max-width:800px;margin:0 auto;}</style></head><body>${htmlBody}</body></html>`
+      const fullHtml = await generateStandaloneHtml(currentTab.markdown, title, exportTheme.value)
+      await api.sharePdf(title, fullHtml)
+      ElMessage.success('Preparing PDF share sheet...')
+    } else {
+      const fullHtml = await generateStandaloneHtml(currentTab.markdown, title, exportTheme.value)
       await api.shareDocument(`${title}.html`, fullHtml, 'text/html')
-      ElMessage.success('Opening share menu for HTML document...')
+      ElMessage.success('Opening share sheet for HTML...')
     }
 
     visible.value = false
@@ -124,10 +171,9 @@ async function handleExport() {
 
   isExporting.value = true
   try {
-    const title = currentTab.filename.replace(/\.md$/i, '')
+    const title = currentTab.filename.replace(/\.[^.]+$/, '') || 'Document'
 
     if (exportFormat.value === 'md') {
-      // Download or save raw markdown
       if (window.AndroidBridge) {
         window.AndroidBridge.exportFile(`${title}.md`, currentTab.markdown)
       } else {
@@ -136,30 +182,28 @@ async function handleExport() {
       }
       ElMessage.success('Markdown file exported!')
     } else if (exportFormat.value === 'html') {
-      const htmlBody = await generateHtmlBody(currentTab.markdown)
-      const blob = await api.exportHtml(title, htmlBody, exportTheme.value)
+      const fullHtml = await generateStandaloneHtml(currentTab.markdown, title, exportTheme.value)
+      const blob = await api.exportHtml(title, fullHtml, exportTheme.value)
       if (!window.AndroidBridge) {
         downloadBlob(blob, `${title}.html`)
       }
       ElMessage.success('HTML file exported!')
     } else if (exportFormat.value === 'pdf') {
-      const htmlBody = await generateHtmlBody(currentTab.markdown)
-      const fullHtml = await api.exportPdf(title, htmlBody, exportTheme.value)
+      const fullHtml = await generateStandaloneHtml(currentTab.markdown, title, exportTheme.value)
+      const returnedHtml = await api.exportPdf(title, fullHtml, exportTheme.value)
 
       if (!window.AndroidBridge) {
         const printWin = window.open('', '_blank')
         if (printWin) {
-          printWin.document.write(fullHtml)
+          printWin.document.write(returnedHtml)
           printWin.document.close()
           printWin.focus()
-          setTimeout(() => {
-            printWin.print()
-          }, 500)
+          setTimeout(() => printWin.print(), 500)
         } else {
           window.print()
         }
       }
-      ElMessage.success('Opened print dialog for PDF export')
+      ElMessage.success('Opened PDF export / print')
     }
 
     visible.value = false
@@ -187,36 +231,69 @@ function downloadBlob(blob: Blob, filename: string) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 10px 0;
 }
 
-.option-row {
+.option-block {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.option-row label {
+.option-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--editorColor60);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.format-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.format-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--borderColor);
+  background: var(--editorBgColor);
+  color: var(--editorColor);
+  font-size: 12px;
   font-weight: 600;
-  min-width: 65px;
-  color: var(--editorColor, #333333);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.format-pill.active {
+  border-color: var(--primaryColor);
+  background: color-mix(in srgb, var(--primaryColor) 16%, var(--editorBgColor));
+  color: var(--primaryColor);
+}
+
+.fmt-icon {
+  font-size: 20px;
 }
 
 .share-hint-box {
-  background-color: var(--cardBgColor, rgba(64, 158, 255, 0.08));
-  border: 1px solid var(--borderColor, rgba(64, 158, 255, 0.2));
-  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--primaryColor) 10%, var(--editorBgColor));
+  border: 1px solid var(--borderColor);
+  border-radius: 9px;
   padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--editorColor, #555);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--editorColor);
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 </style>

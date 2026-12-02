@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import { api } from '@/api'
-import type { FileNode, RecentFile, SearchResult } from '@shared/types'
+import type { FileNode, RecentFile, SearchResult, WorkspaceStats } from '@shared/types'
+import { useEditorStore } from './editor'
 
 export const useWorkspaceStore = defineStore('workspace', {
   state: () => ({
     workspacePath: '',
     tree: [] as FileNode[],
+    stats: null as WorkspaceStats | null,
     selectedPath: '',
     expandedPaths: new Set<string>(),
     recentFiles: [] as RecentFile[],
@@ -22,12 +24,12 @@ export const useWorkspaceStore = defineStore('workspace', {
         const info = await api.getWorkspace()
         this.workspacePath = info.workspace_path
         this.tree = info.tree
-        // Expand root top-level directories by default
         for (const item of this.tree) {
           if (item.is_dir) {
             this.expandedPaths.add(item.path)
           }
         }
+        this.loadStats().catch(() => {})
       } catch (err) {
         console.error('Failed to load workspace:', err)
       } finally {
@@ -35,10 +37,17 @@ export const useWorkspaceStore = defineStore('workspace', {
       }
     },
 
+    async loadStats() {
+      try {
+        this.stats = await api.getWorkspaceStats()
+      } catch {}
+    },
+
     async refreshTree() {
       try {
         const tree = await api.getFiles()
         this.tree = tree
+        this.loadStats().catch(() => {})
       } catch (err) {
         console.error('Failed to refresh tree:', err)
       }
@@ -73,14 +82,26 @@ export const useWorkspaceStore = defineStore('workspace', {
       return path
     },
 
+    async renameItem(oldPath: string, newPath: string) {
+      return this.rename(oldPath, newPath)
+    },
+
     async rename(oldPath: string, newPath: string) {
       await api.renameItem(oldPath, newPath)
-      await this.refreshTree()
+      const editorStore = useEditorStore()
+      editorStore.syncRenamedPath(oldPath, newPath)
+      await Promise.all([this.refreshTree(), this.loadRecentFiles(15)])
+    },
+
+    async deleteItem(path: string) {
+      return this.delete(path)
     },
 
     async delete(path: string) {
       await api.deleteItem(path)
-      await this.refreshTree()
+      const editorStore = useEditorStore()
+      editorStore.syncDeletedPath(path)
+      await Promise.all([this.refreshTree(), this.loadRecentFiles(15)])
     },
 
     async loadRecentFiles(limit = 15) {

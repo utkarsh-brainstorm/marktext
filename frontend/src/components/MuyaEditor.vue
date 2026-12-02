@@ -3,7 +3,8 @@
     class="muya-editor-wrapper"
     :class="{
       'typewriter-mode': preferencesStore.settings.typewriterMode,
-      'focus-mode': preferencesStore.settings.focusMode
+      'focus-mode': preferencesStore.settings.focusMode,
+      'mu-code-wrap': preferencesStore.settings.wrapCodeBlocks
     }"
     :style="{
       fontSize: preferencesStore.settings.fontSize + 'px',
@@ -42,13 +43,10 @@ import { usePreferencesStore } from '@/stores/preferences'
 import { api } from '@/api'
 import { ElMessage } from 'element-plus'
 
-// Styles for Muya and plugins
+// KaTeX & MarkText Muya core stylesheets
 import 'katex/dist/katex.min.css'
-import 'github-markdown-css/github-markdown.css'
-import 'prismjs/themes/prism.css'
 import '@/assets/styles/index.css'
 
-// Muya core and UI component styles
 import '../../../packages/muya/src/assets/styles/index.css'
 import '../../../packages/muya/src/assets/styles/blockSyntax.css'
 import '../../../packages/muya/src/assets/styles/inlineSyntax.css'
@@ -120,7 +118,6 @@ async function handleImageUpload(image: any): Promise<string> {
   }
 }
 
-// Register Muya plugins once
 let pluginsRegistered = false
 function registerPlugins() {
   if (pluginsRegistered) return
@@ -156,48 +153,45 @@ onMounted(() => {
   if (!containerRef.value) return
 
   registerPlugins()
-
-  // Clear container DOM node before mounting
   containerRef.value.innerHTML = ''
 
   const initialMarkdown = typeof props.modelValue === 'string' ? props.modelValue : ''
 
-  const muya = markRaw(new Muya(containerRef.value, {
-    markdown: initialMarkdown,
-    fontSize: preferencesStore.settings.fontSize,
-    lineHeight: preferencesStore.settings.lineHeight,
-    focusMode: preferencesStore.settings.focusMode,
-    frontMatter: true,
-    footnote: true,
-    math: true,
-    superSubScript: true,
-    texMathGfm: true,
-    codeBlockLineNumbers: preferencesStore.settings.showLineNumbers,
-    autoPairBracket: true,
-    autoPairMarkdownSyntax: true,
-    autoPairQuote: true,
-    bulletListMarker: '-',
-    orderListDelimiter: '.',
-    tabSize: preferencesStore.settings.tabSize,
-    mermaidTheme: preferencesStore.isDarkTheme ? 'dark' : 'default',
-    vegaTheme: preferencesStore.isDarkTheme ? 'dark' : 'vox',
-    sequenceTheme: 'simple',
-    plantumlServer: 'https://www.plantuml.com/plantuml',
-    imageAction: handleImageUpload
-  }))
+  const muya = markRaw(
+    new Muya(containerRef.value, {
+      markdown: initialMarkdown,
+      fontSize: preferencesStore.settings.fontSize,
+      lineHeight: preferencesStore.settings.lineHeight,
+      focusMode: preferencesStore.settings.focusMode,
+      frontMatter: true,
+      footnote: true,
+      math: true,
+      superSubScript: true,
+      texMathGfm: true,
+      codeBlockLineNumbers: preferencesStore.settings.showLineNumbers,
+      autoPairBracket: true,
+      autoPairMarkdownSyntax: true,
+      autoPairQuote: true,
+      bulletListMarker: '-',
+      orderListDelimiter: '.',
+      tabSize: preferencesStore.settings.tabSize,
+      mermaidTheme: preferencesStore.isDarkTheme ? 'dark' : 'default',
+      vegaTheme: preferencesStore.isDarkTheme ? 'dark' : 'vox',
+      sequenceTheme: 'simple',
+      plantumlServer: 'https://www.plantuml.com/plantuml',
+      imageAction: handleImageUpload
+    })
+  )
 
-  // Initializing Muya builds the DOM block tree and starts listeners
-  muya.init({ focus: true })
+  muya.init({ focus: false })
   muyaInstance = muya
 
-  // Close sidebar immediately when user clicks/taps editor text area
   containerRef.value.addEventListener('pointerdown', () => {
     if (preferencesStore.sidebarOpen) {
       preferencesStore.closeSidebar()
     }
   })
 
-  // Listen to Muya json-change events for all editor modifications
   muya.on('json-change', () => {
     if (!muyaInstance) return
     isLocalChange = true
@@ -221,7 +215,6 @@ onBeforeUnmount(() => {
   }
 })
 
-// Watch tabId to switch documents instantly without destroying Muya instance
 watch(
   () => props.tabId,
   (newId, oldId) => {
@@ -235,7 +228,6 @@ watch(
   }
 )
 
-// Watch modelValue from outside (e.g. content programmatic update or reset)
 watch(
   () => props.modelValue,
   (newVal) => {
@@ -251,12 +243,20 @@ watch(
   }
 )
 
-// Watch settings updates
 watch(
   () => preferencesStore.settings.focusMode,
   (val) => {
     if (muyaInstance) {
       muyaInstance.setOptions({ focusMode: val })
+    }
+  }
+)
+
+watch(
+  () => preferencesStore.settings.showLineNumbers,
+  (val) => {
+    if (muyaInstance) {
+      muyaInstance.setOptions({ codeBlockLineNumbers: val }, true)
     }
   }
 )
@@ -282,7 +282,6 @@ watch(
   }
 )
 
-// Handle clipboard paste of images
 async function handlePaste(e: ClipboardEvent) {
   const items = e.clipboardData?.items
   if (!items) return
@@ -300,7 +299,6 @@ async function handlePaste(e: ClipboardEvent) {
   }
 }
 
-// Handle drag and drop of images
 async function handleDrop(e: DragEvent) {
   const files = e.dataTransfer?.files
   if (!files || files.length === 0) return
@@ -321,7 +319,6 @@ async function uploadAndInsertImage(file: File) {
     const docDir = props.docPath ? props.docPath.split('/').slice(0, -1).join('/') : undefined
     const res = await api.uploadImage(file, docDir)
 
-    // Insert image into Muya markdown
     if (muyaInstance) {
       const imgMarkdown = `![${file.name}](${res.url})\n`
       const current = muyaInstance.getMarkdown()
@@ -334,20 +331,61 @@ async function uploadAndInsertImage(file: File) {
 }
 
 function undo() {
-  if (muyaInstance) {
-    muyaInstance.undo()
-  }
+  muyaInstance?.undo()
 }
 
 function redo() {
-  if (muyaInstance) {
-    muyaInstance.redo()
+  muyaInstance?.redo()
+}
+
+function selectAll() {
+  muyaInstance?.selectAll()
+}
+
+function applyFormat(formatType: string) {
+  if (!muyaInstance) return
+  try {
+    muyaInstance.format(formatType)
+  } catch (e) {
+    console.warn('Format failed:', formatType, e)
+  }
+}
+
+function applyBlock(blockType: string) {
+  if (!muyaInstance) return
+  try {
+    muyaInstance.updateParagraph(blockType)
+  } catch (e) {
+    console.warn('UpdateParagraph failed:', blockType, e)
+  }
+}
+
+function scrollToHeading(index: number, title?: string) {
+  if (!containerRef.value) return
+  const headings = containerRef.value.querySelectorAll('h1, h2, h3, h4, h5, h6')
+  if (headings[index]) {
+    headings[index].scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return
+  }
+  if (title) {
+    const lower = title.toLowerCase().trim()
+    for (let i = 0; i < headings.length; i++) {
+      const txt = (headings[i].textContent || '').replace(/^#+\s*/, '').trim().toLowerCase()
+      if (txt === lower) {
+        headings[i].scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
+    }
   }
 }
 
 defineExpose({
   undo,
-  redo
+  redo,
+  selectAll,
+  applyFormat,
+  applyBlock,
+  scrollToHeading
 })
 </script>
 
@@ -356,10 +394,12 @@ defineExpose({
   flex: 1;
   height: 100%;
   overflow-y: auto;
-  padding: 24px 36px;
+  overflow-x: hidden;
+  padding: 20px 28px;
   box-sizing: border-box;
-  background-color: var(--editorBgColor, #ffffff);
-  color: var(--editorColor, #333333);
+  background-color: var(--editorBgColor, #282c34);
+  color: var(--editorColor, #abb2bf);
+  -webkit-overflow-scrolling: touch;
   -webkit-text-size-adjust: 100% !important;
   text-size-adjust: 100% !important;
 }
@@ -367,242 +407,15 @@ defineExpose({
 .muya-container {
   max-width: 860px;
   margin: 0 auto;
-  min-height: calc(100vh - 120px);
+  min-height: 100%;
+  padding-bottom: 30vh;
 }
 
 .typewriter-mode .muya-container {
   padding-bottom: 50vh;
 }
 
-.focus-mode {
-  /* handled internally by Muya */
-}
-
-/* Optimized for Android & Small Screens:
-   - Decreased canvas content size by ~50% so user can see much more per page
-   - Tight margins from screen edge so text fills the screen nicely
-   - Scaled math, code blocks, tables, and diagrams proportionally
-   - Responsive zoom support via --canvas-zoom CSS variable
-*/
-:global(body.is-android) .muya-editor-wrapper,
-:global(.is-android-app) .muya-editor-wrapper {
-  padding: 6px 10px !important;
-}
-
-:global(body.is-android) .muya-container,
-:global(body.is-android) :deep(.mu-container),
-:global(.is-android-app) .muya-container,
-:global(.is-android-app) :deep(.mu-container) {
-  padding: 0 4px 50px 6px !important;
-  margin: 0 auto !important;
-  max-width: 100% !important;
-  width: 100% !important;
-  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.45 !important;
-}
-
-:global(body.is-android) :deep(.mu-editor),
-:global(.is-android-app) :deep(.mu-editor) {
-  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.45 !important;
-}
-
-:global(body.is-android) :deep(.mu-container h1),
-:global(body.is-android) :deep(.mu-container h2),
-:global(body.is-android) :deep(.mu-container h3),
-:global(body.is-android) :deep(.mu-container h4),
-:global(body.is-android) :deep(.mu-container h5),
-:global(body.is-android) :deep(.mu-container h6),
-:global(.is-android-app) :deep(.mu-container h1),
-:global(.is-android-app) :deep(.mu-container h2),
-:global(.is-android-app) :deep(.mu-container h3),
-:global(.is-android-app) :deep(.mu-container h4),
-:global(.is-android-app) :deep(.mu-container h5),
-:global(.is-android-app) :deep(.mu-container h6) {
-  color: var(--headingColor, var(--editorColor, inherit)) !important;
-}
-
-:global(body.is-android) :deep(.mu-container p),
-:global(body.is-android) :deep(.mu-container li),
-:global(body.is-android) :deep(.mu-container blockquote),
-:global(.is-android-app) :deep(.mu-container p),
-:global(.is-android-app) :deep(.mu-container li),
-:global(.is-android-app) :deep(.mu-container blockquote) {
-  font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-  line-height: 1.45 !important;
-  margin: 0.3em 0 !important;
-}
-
-:global(body.is-android) :deep(.mu-container h1),
-:global(.is-android-app) :deep(.mu-container h1) {
-  font-size: calc(1.42em * var(--canvas-zoom, 1)) !important;
-  margin: 0.65rem 0 0.28rem 0 !important;
-  line-height: 1.3 !important;
-}
-
-:global(body.is-android) :deep(.mu-container h2),
-:global(.is-android-app) :deep(.mu-container h2) {
-  font-size: calc(1.3em * var(--canvas-zoom, 1)) !important;
-  margin: 0.55rem 0 0.24rem 0 !important;
-  line-height: 1.3 !important;
-}
-
-:global(body.is-android) :deep(.mu-container h3),
-:global(.is-android-app) :deep(.mu-container h3) {
-  font-size: calc(1.2em * var(--canvas-zoom, 1)) !important;
-  margin: 0.45rem 0 0.2rem 0 !important;
-  line-height: 1.3 !important;
-}
-
-:global(body.is-android) :deep(.mu-container h4),
-:global(body.is-android) :deep(.mu-container h5),
-:global(body.is-android) :deep(.mu-container h6),
-:global(.is-android-app) :deep(.mu-container h4),
-:global(.is-android-app) :deep(.mu-container h5),
-:global(.is-android-app) :deep(.mu-container h6) {
-  font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
-  margin: 0.35rem 0 0.16rem 0 !important;
-  line-height: 1.3 !important;
-}
-
-:global(body.is-android) :deep(.mu-code-block),
-:global(.is-android-app) :deep(.mu-code-block) {
-  font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
-  padding: 6px 8px !important;
-  margin: 0.35em 0 !important;
-  line-height: 1.35 !important;
-}
-
-:global(body.is-android) :deep(.mu-table),
-:global(.is-android-app) :deep(.mu-table) {
-  font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
-}
-
-@media (max-width: 768px) {
-  .muya-editor-wrapper {
-    padding: 6px 10px !important;
-  }
-
-  .muya-container,
-  :deep(.mu-container) {
-    padding: 0 4px 50px 6px !important;
-    margin: 0 auto !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.45 !important;
-  }
-
-  :deep(.mu-editor) {
-    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.45 !important;
-  }
-
-  :deep(.mu-container p),
-  :deep(.mu-container li),
-  :deep(.mu-container blockquote) {
-    font-size: calc(13.5px * var(--canvas-zoom, 1)) !important;
-    line-height: 1.45 !important;
-    margin: 0.3em 0 !important;
-  }
-
-  :deep(.mu-container h1) {
-    font-size: calc(1.42em * var(--canvas-zoom, 1)) !important;
-    margin: 0.65rem 0 0.28rem 0 !important;
-    line-height: 1.3 !important;
-  }
-
-  :deep(.mu-container h2) {
-    font-size: calc(1.3em * var(--canvas-zoom, 1)) !important;
-    margin: 0.55rem 0 0.24rem 0 !important;
-    line-height: 1.3 !important;
-  }
-
-  :deep(.mu-container h3) {
-    font-size: calc(1.2em * var(--canvas-zoom, 1)) !important;
-    margin: 0.45rem 0 0.2rem 0 !important;
-    line-height: 1.3 !important;
-  }
-
-  :deep(.mu-container h4),
-  :deep(.mu-container h5),
-  :deep(.mu-container h6) {
-    font-size: calc(1.1em * var(--canvas-zoom, 1)) !important;
-    margin: 0.35rem 0 0.16rem 0 !important;
-    line-height: 1.3 !important;
-  }
-
-  :deep(.mu-code-block) {
-    font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
-    padding: 6px 8px !important;
-    margin: 0.35em 0 !important;
-    line-height: 1.35 !important;
-  }
-
-  :deep(.mu-table) {
-    font-size: calc(11.5px * var(--canvas-zoom, 1)) !important;
-  }
-
-  :deep(.mu-table th),
-  :deep(.mu-table td) {
-    padding: 3px 6px !important;
-  }
-
-  :deep(.katex) {
-    font-size: 1.03em !important;
-    line-height: 1 !important;
-    vertical-align: -0.1em !important;
-  }
-
-  :deep(.katex-display) {
-    font-size: 1.12em !important;
-    margin: 0.6em 0 !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-  }
-
-  :deep(.mu-math-preview) {
-    min-height: 1.6em;
-  }
-
-  :deep(.mu-inline-math),
-  :deep(.mu-math),
-  :deep(.mu-hide.mu-math) {
-    font-size: 1.03em !important;
-    display: inline !important;
-    vertical-align: baseline !important;
-    line-height: inherit !important;
-  }
-
-  :deep(.mu-math > .mu-math-render),
-  :deep(.mu-hide.mu-math > .mu-math-render) {
-    display: inline !important;
-    vertical-align: baseline !important;
-    overflow: visible !important;
-    line-height: inherit !important;
-    max-width: none !important;
-  }
-
-  :deep(.mu-math-render .katex),
-  :deep(.mu-inline-math .katex) {
-    font-size: 1.03em !important;
-    display: inline-block !important;
-    vertical-align: -0.1em !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-  }
-
-  :deep(.mu-diagram) {
-    max-height: 260px !important;
-  }
-
-  :deep(.mu-image-container img) {
-    max-width: 90% !important;
-    max-height: 240px !important;
-  }
-}
-
-.muya-container,
+/* Muya Container & Responsive Typography */
 :deep(.mu-container) {
   font-size: calc(16px * var(--canvas-zoom, 1));
 }
@@ -631,36 +444,242 @@ defineExpose({
 
 :deep(.mu-container strong),
 :deep(.mu-editor strong) {
-  color: inherit !important;
+  color: var(--strongColor, inherit) !important;
   font-weight: 700 !important;
 }
 
-:deep(.katex) {
-  font-size: 1.03em;
-  line-height: 1;
-  vertical-align: -0.1em !important;
+/* Crisp Code Blocks with guaranteed non-overlapping line-number gutter */
+:deep(.mu-code-block) {
+  --mu-code-pad-y: 12px;
+  --mu-code-pad-x: 14px;
+  padding: var(--mu-code-pad-y) var(--mu-code-pad-x) !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--borderColor, var(--editorColor10)) !important;
 }
 
-:deep(.katex-display) {
-  font-size: 1.12em;
-  margin: 0.6em 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+:deep(.mu-code-block.mu-line-numbers),
+:deep(.mu-code-block:has(.mu-line-numbers-rows)) {
+  padding-left: 3.4em !important;
 }
 
-:deep(.mu-math),
-:deep(.mu-inline-math),
-:deep(.mu-hide.mu-math) {
-  display: inline !important;
-  vertical-align: baseline !important;
-  line-height: inherit !important;
+:deep(.mu-line-numbers-rows) {
+  top: var(--mu-code-pad-y, 12px) !important;
+  bottom: var(--mu-code-pad-y, 12px) !important;
+  width: 2.8em !important;
+  border-right: 1px solid var(--borderColor, var(--editorColor10)) !important;
 }
 
-:deep(.mu-math > .mu-math-render),
-:deep(.mu-hide.mu-math > .mu-math-render) {
-  display: inline !important;
-  vertical-align: baseline !important;
-  overflow: visible !important;
-  line-height: inherit !important;
+/* Blockquotes & Alerts */
+:deep(.mu-container blockquote) {
+  padding: 6px 14px 6px 18px !important;
+  border-radius: 0 8px 8px 0;
+  background-color: var(--editorColor04, rgba(128, 128, 128, 0.05));
+}
+
+:deep(.mu-container blockquote::before) {
+  left: 0 !important;
+  width: 3px !important;
+  border-radius: 2px;
+}
+
+/* Responsive Images */
+:deep(.mu-image-container img) {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* Android & Small Screen Layout Refinements */
+:global(body.is-android) .muya-editor-wrapper,
+:global(.is-android-app) .muya-editor-wrapper {
+  padding: 10px 14px 10px 12px !important;
+}
+
+:global(body.is-android) .muya-container,
+:global(body.is-android) :deep(.mu-container),
+:global(.is-android-app) .muya-container,
+:global(.is-android-app) :deep(.mu-container) {
+  padding: 4px 12px 42vh 12px !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  --mu-font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+  --mu-line-height: 1.5 !important;
+  font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+:global(body.is-android) :deep(.mu-editor),
+:global(.is-android-app) :deep(.mu-editor) {
+  font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+:global(body.is-android) :deep(.mu-container p),
+:global(body.is-android) :deep(.mu-container li),
+:global(body.is-android) :deep(.mu-container blockquote),
+:global(.is-android-app) :deep(.mu-container p),
+:global(.is-android-app) :deep(.mu-container li),
+:global(.is-android-app) :deep(.mu-container blockquote) {
+  font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+  line-height: 1.5 !important;
+  margin: 0.36em 0 !important;
+}
+
+:global(body.is-android) :deep(.mu-code-block),
+:global(.is-android-app) :deep(.mu-code-block) {
+  --mu-code-pad-y: 10px;
+  --mu-code-pad-x: 10px;
+  font-size: calc(12px * var(--canvas-zoom, 1)) !important;
+  padding: var(--mu-code-pad-y) var(--mu-code-pad-x) !important;
+  margin: 0.55em 0 !important;
+  line-height: 1.45 !important;
+}
+
+:global(body.is-android) :deep(.mu-code-block.mu-line-numbers),
+:global(body.is-android) :deep(.mu-code-block:has(.mu-line-numbers-rows)),
+:global(.is-android-app) :deep(.mu-code-block.mu-line-numbers),
+:global(.is-android-app) :deep(.mu-code-block:has(.mu-line-numbers-rows)) {
+  padding-left: 3.35em !important;
+}
+
+@media (max-width: 768px) {
+  .muya-editor-wrapper {
+    padding: 10px 14px 10px 12px !important;
+  }
+
+  .muya-container,
+  :deep(.mu-container) {
+    padding: 4px 12px 42vh 12px !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    --mu-font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+    --mu-line-height: 1.5 !important;
+    font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.5 !important;
+  }
+
+  :deep(.mu-editor) {
+    font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.5 !important;
+  }
+
+  :deep(.mu-container p),
+  :deep(.mu-container li),
+  :deep(.mu-container blockquote) {
+    font-size: calc(14px * var(--canvas-zoom, 1)) !important;
+    line-height: 1.5 !important;
+    margin: 0.36em 0 !important;
+  }
+
+  :deep(.mu-container h1) {
+    font-size: calc(1.45em * var(--canvas-zoom, 1)) !important;
+    margin: 0.7rem 0 0.3rem 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  :deep(.mu-container h2) {
+    font-size: calc(1.3em * var(--canvas-zoom, 1)) !important;
+    margin: 0.6rem 0 0.25rem 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  :deep(.mu-container h3) {
+    font-size: calc(1.18em * var(--canvas-zoom, 1)) !important;
+    margin: 0.5rem 0 0.22rem 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  :deep(.mu-container h4),
+  :deep(.mu-container h5),
+  :deep(.mu-container h6) {
+    font-size: calc(1.08em * var(--canvas-zoom, 1)) !important;
+    margin: 0.4rem 0 0.18rem 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Keep task list gutter clear of screen edge */
+  :deep(ul.mu-task-list),
+  :deep(ol.mu-task-list) {
+    padding-inline-start: 28px !important;
+  }
+
+  /* Keep heading fold/copy controls inside viewport without clipping left */
+  :deep(.mu-container :is(h1, h2, h3, h4, h5, h6) > .mu-copy-header-link) {
+    left: -14px !important;
+    width: 16px !important;
+  }
+  :deep(.mu-container :is(h1, h2, h3, h4, h5, h6) > .mu-fold-toggle) {
+    left: -13px !important;
+  }
+
+  /* Code blocks preserve full line-number gutter on mobile */
+  :deep(.mu-code-block) {
+    --mu-code-pad-y: 10px;
+    --mu-code-pad-x: 10px;
+    font-size: calc(12px * var(--canvas-zoom, 1)) !important;
+    padding: var(--mu-code-pad-y) var(--mu-code-pad-x) !important;
+    margin: 0.55em 0 !important;
+    line-height: 1.45 !important;
+  }
+
+  :deep(.mu-code-block.mu-line-numbers),
+  :deep(.mu-code-block:has(.mu-line-numbers-rows)) {
+    padding-left: 3.35em !important;
+  }
+
+  :deep(.mu-table) {
+    font-size: calc(12.5px * var(--canvas-zoom, 1)) !important;
+  }
+
+  :deep(.mu-table th),
+  :deep(.mu-table td) {
+    padding: 5px 9px !important;
+  }
+
+  /* Single non-compounding 1.03em inline math scale locked flush to baseline */
+  :deep(.mu-inline-math),
+  :deep(.mu-math),
+  :deep(.mu-hide.mu-math) {
+    font-size: 1em !important;
+    display: inline !important;
+    vertical-align: baseline !important;
+    line-height: inherit !important;
+  }
+
+  :deep(.mu-math > .mu-math-render),
+  :deep(.mu-hide.mu-math > .mu-math-render) {
+    display: inline !important;
+    vertical-align: baseline !important;
+    overflow: visible !important;
+    line-height: inherit !important;
+    max-width: none !important;
+  }
+
+  :deep(.katex),
+  :deep(.mu-math-render .katex),
+  :deep(.mu-inline-math .katex) {
+    font-size: 1.03em !important;
+    display: inline-block !important;
+    vertical-align: -0.08em !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  :deep(.katex-display) {
+    font-size: 1.1em !important;
+    margin: 0.55em 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  :deep(.mu-image-container img) {
+    max-width: 100% !important;
+    max-height: 45vh !important;
+    height: auto !important;
+    object-fit: contain;
+  }
 }
 </style>

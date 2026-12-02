@@ -1,8 +1,9 @@
 <template>
   <el-dialog
     v-model="visible"
-    title="Open Recent Documents"
-    width="520px"
+    title="Recent Documents"
+    width="92%"
+    style="max-width: 520px"
     class="recent-dialog"
     destroy-on-close
   >
@@ -46,7 +47,7 @@
 
     <template #footer>
       <div class="recent-dialog-footer">
-        <span class="hint-text">Showing last 15 files • Click to open</span>
+        <span class="hint-text">Last 15 files • Tap to open</span>
         <el-button size="small" @click="visible = false">Close</el-button>
       </div>
     </template>
@@ -78,8 +79,7 @@ function formatTime(isoString?: string) {
   if (!isoString) return ''
   try {
     const date = new Date(isoString)
-    const now = new Date()
-    const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000)
+    const diffSec = Math.floor((Date.now() - date.getTime()) / 1000)
     if (diffSec < 60) return 'Just now'
     if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`
     if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`
@@ -124,9 +124,7 @@ async function open() {
   })
 }
 
-defineExpose({
-  open
-})
+defineExpose({ open })
 </script>
 
 <style scoped>
@@ -138,22 +136,22 @@ defineExpose({
 
 .recent-filter-input {
   width: 100%;
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--borderColor, #e5e6e8);
-  background-color: var(--editorBgColor, #ffffff);
-  color: var(--editorColor, #333);
-  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--borderColor);
+  background-color: var(--editorBgColor);
+  color: var(--editorColor);
+  font-size: 13.5px;
   outline: none;
   box-sizing: border-box;
 }
 
 .recent-filter-input:focus {
-  border-color: var(--primaryColor, #409eff);
+  border-color: var(--primaryColor);
 }
 
 .recent-list-container {
-  max-height: 380px;
+  max-height: 360px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -164,8 +162,8 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
   cursor: pointer;
   border: 1px solid transparent;
   transition: background-color 0.12s, border-color 0.12s;
@@ -173,8 +171,8 @@ defineExpose({
 
 .recent-row:hover,
 .recent-row.selected {
-  background-color: rgba(64, 158, 255, 0.08);
-  border-color: rgba(64, 158, 255, 0.25);
+  background-color: color-mix(in srgb, var(--primaryColor) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primaryColor) 35%, transparent);
 }
 
 .row-left {
@@ -198,9 +196,9 @@ defineExpose({
 }
 
 .file-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--titleBarTextColor, #222);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--editorColor);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -208,7 +206,7 @@ defineExpose({
 
 .file-path {
   font-size: 11px;
-  color: #888;
+  color: var(--editorColor50);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -216,7 +214,7 @@ defineExpose({
 
 .file-time {
   font-size: 11px;
-  color: #999;
+  color: var(--editorColor50);
   flex-shrink: 0;
   margin-left: 8px;
 }
@@ -224,7 +222,7 @@ defineExpose({
 .empty-recent {
   padding: 24px 8px;
   text-align: center;
-  color: #888;
+  color: var(--editorColor50);
   font-size: 13px;
 }
 
@@ -236,22 +234,7 @@ defineExpose({
 }
 
 .hint-text {
-  font-size: 11px;
-  color: #888;
-}
-
-@media (max-width: 768px) {
-  .recent-row {
-    padding: 6px 8px;
-  }
-  .file-name {
-    font-size: 12px;
-  }
-  .file-path {
-    font-size: 10px;
-  }
-  .file-time {
-    font-size: 10px;
-  }
+  font-size: 11.5px;
+  color: var(--editorColor50);
 }
 </style>

@@ -26,6 +26,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
+pre.mu-code-block,
+pre.mu-code-block code.mu-code,
 code[class*='language-'],
 pre.ag-paragraph {
   color: #abb2bf;
@@ -51,7 +53,9 @@ pre.ag-paragraph {
   border-radius: 0.3em;
 }
 
-:not(pre) > code[class*='language-'],
+:not(pre) > pre.mu-code-block,
+pre.mu-code-block code.mu-code,
+code[class*='language-'],
 pre.ag-paragraph {
   background: #3a3f4b;
 }

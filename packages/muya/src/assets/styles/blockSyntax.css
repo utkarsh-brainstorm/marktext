@@ -260,19 +260,22 @@
 .mu-html-container,
 .mu-math-container,
 .mu-diagram-container {
+    --mu-code-pad-y: 0.9em;
+    --mu-code-pad-x: 1em;
+
     position: relative;
 
-    margin-top: 1.5em;
-    padding: 1em;
+    margin-top: 1.4em;
+    padding: var(--mu-code-pad-y) var(--mu-code-pad-x);
 
     color: var(--code-block-color, var(--editor-color));
     font-size: 90%;
     font-family: 'DejaVu Sans Mono', 'Source Code Pro', 'Droid Sans Mono', Consolas, monospace;
-    line-height: 1.6;
+    line-height: 1.55;
 
     background: var(--code-block-bg-color);
     border: 1px solid var(--editor-color-10);
-    border-radius: 3px;
+    border-radius: 8px;
 }
 
 .mu-code-block {
@@ -282,10 +285,12 @@
 
 .mu-code-block .mu-code {
     display: block;
-    overflow: auto;
+    overflow: auto hidden;
+    -webkit-overflow-scrolling: touch;
 
     /* Override the <code> UA monospace so the block's code font reaches the text. */
     font-family: inherit;
+    line-height: inherit;
 }
 
 /* wrapCodeBlocks → `.mu-code-wrap`; wraps long lines (overrides prism's `pre`). */
@@ -299,7 +304,7 @@
 .mu-code-block .mu-code::-webkit-scrollbar {
     display: block;
     height: 6px;
-    width: 3px;
+    width: 4px;
 }
 
 .mu-code-block .mu-content {
@@ -308,36 +313,38 @@
 
 .mu-code-copy {
     position: absolute;
-    top: 0.5em;
-    right: 0.5em;
-    z-index: 1;
+    top: 0.45em;
+    right: 0.45em;
+    z-index: 3;
 
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
 
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     opacity: 0;
 
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity 0.2s ease-in-out, background-color 0.15s ease;
 }
 
-.mu-code.mu-active .mu-code-copy {
-    opacity: 0.5;
+.mu-code.mu-active .mu-code-copy,
+.mu-code-block.mu-active .mu-code-copy {
+    opacity: 0.65;
 }
 
-code.mu-code .mu-code-copy:hover {
+.mu-code-copy:hover {
     opacity: 1 !important;
+    background-color: var(--editor-color-10);
 }
 
-.mu-code:not(.mu-active):hover .mu-code-copy {
-    opacity: 0.5;
+.mu-code-block:hover .mu-code-copy {
+    opacity: 0.65;
 }
 
 .mu-code-copy i.icon {
     position: absolute;
-    top: 4px;
-    left: 4px;
+    top: 6px;
+    left: 6px;
 
     width: 16px;
     height: 16px;
@@ -362,31 +369,44 @@ code.mu-code .mu-code-copy:hover {
     content: 'indented';
 }
 
+.mu-fenced-code.mu-active,
+.mu-indented-code.mu-active {
+    padding-bottom: calc(var(--mu-code-pad-y, 0.9em) + 1.15em);
+}
+
 .mu-fenced-code.mu-active .mu-code::after,
 .mu-indented-code.mu-active .mu-code::after {
     position: absolute;
-    right: 0.5em;
-    bottom: 0;
+    right: 0.7em;
+    bottom: 0.25em;
     z-index: 1;
 
-    color: var(--editor-color-30);
+    font-size: 0.78em;
+    color: var(--editor-color-40, var(--editor-color-30));
+    pointer-events: none;
 }
 
 /* code block line numbers (option: codeBlockLineNumbers) */
+.mu-code-block.mu-line-numbers,
 .mu-code-block:has(.mu-line-numbers-rows) {
-    padding-left: 2.5em;
+    padding-left: 3.35em;
 }
 
 .mu-line-numbers-rows {
     position: absolute;
-    top: 1em;
+    top: var(--mu-code-pad-y, 0.9em);
+    bottom: var(--mu-code-pad-y, 0.9em);
     left: 0;
-    z-index: 0;
+    z-index: 1;
 
-    width: 2.5em;
+    box-sizing: border-box;
+    width: 2.75em;
+    padding-right: 0.45em;
 
     font-size: 100%;
-    letter-spacing: -1px;
+    line-height: inherit;
+    letter-spacing: 0;
+    border-right: 1px solid var(--editor-color-10);
 
     counter-reset: mu-linenumber;
 
@@ -399,6 +419,8 @@ code.mu-code .mu-code-copy:hover {
     position: absolute;
     left: 0;
     width: 100%;
+    box-sizing: border-box;
+    padding-right: 0.5em;
 
     counter-increment: mu-linenumber;
     pointer-events: none;
@@ -406,15 +428,14 @@ code.mu-code .mu-code-copy:hover {
 
 .mu-line-numbers-rows > span::before {
     position: relative;
-    top: 0.05em;
+    top: 0;
 
     display: block;
-    padding-right: 0.8em;
 
-    color: var(--editor-color-30);
+    color: var(--editor-color-40, var(--editor-color-30));
+    font-size: 0.8em;
+    line-height: inherit;
     text-align: right;
-
-    transform: scale(0.8);
 
     content: counter(mu-linenumber);
 }
@@ -425,7 +446,7 @@ span.mu-language-input {
     left: 0;
     z-index: -1;
 
-    min-width: 20em;
+    min-width: 12em;
 
     font-weight: 600;
     font-size: 0.8em;
@@ -434,20 +455,20 @@ span.mu-language-input {
 }
 
 .mu-code-block.mu-active .mu-language-input {
-    top: -1.8em;
-    z-index: initial;
+    top: -1.85em;
+    z-index: 2;
 
     opacity: 1;
 }
 
 .mu-code-block.mu-active .mu-language-input:empty::after {
-    color: var(--editor-color-10);
+    color: var(--editor-color-30);
 
     content: attr(hint);
 }
 
 .mu-code-block.mu-fenced-code.mu-active .mu-language-input {
-    left: 30px;
+    left: 8px;
 }
 
 /* loose tight list */
@@ -725,12 +746,17 @@ li.mu-task-list-item > span.mu-checkbox-checked::before {
 
 /* table */
 .mu-table {
-    margin: 0.5em 0 0;
-    padding: 0.5em 0;
+    display: block;
+    max-width: 100%;
+    margin: 0.6em 0;
+    padding: 0.35em 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .mu-table-inner {
     padding: 0;
+    min-width: 100%;
 
     word-break: initial;
 
@@ -746,23 +772,27 @@ li.mu-task-list-item > span.mu-checkbox-checked::before {
     position: relative;
 
     margin: 0;
-    padding: 6px 13px;
+    padding: 8px 12px;
+    min-width: 56px;
 
     font-weight: bold;
     text-align: left;
+    background: var(--editor-color-04);
 }
 
 .mu-table-inner tr td {
     position: relative;
 
     margin: 0;
-    padding: 6px 13px;
+    padding: 7px 12px;
+    min-width: 56px;
 
     text-align: left;
 }
 
 .mu-table-inner tr:first-child td {
     font-weight: bold;
+    background: var(--editor-color-04);
 }
 
 .mu-table-inner tr th::before,

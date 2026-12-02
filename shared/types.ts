@@ -1,3 +1,23 @@
+export const SUPPORTED_TEXT_EXTENSIONS = [
+  '.md',
+  '.markdown',
+  '.mdown',
+  '.mkdn',
+  '.mmd',
+  '.mkd',
+  '.mdwn',
+  '.mdtxt',
+  '.mdtext',
+  '.txt',
+  '.text'
+] as const
+
+export function isSupportedTextFilename(filename: string): boolean {
+  if (!filename) return false
+  const lower = filename.toLowerCase().trim()
+  return SUPPORTED_TEXT_EXTENSIONS.some((ext) => lower.endsWith(ext))
+}
+
 export interface FileNode {
   name: string
   path: string
@@ -13,6 +33,8 @@ export interface FileDocument {
   content: string
   size?: number
   modified?: number
+  external_uri?: string
+  read_only?: boolean
 }
 
 export interface TabState {
@@ -22,6 +44,7 @@ export interface TabState {
   markdown: string
   isModified: boolean
   isSaved: boolean
+  externalUri?: string
   wordCount: {
     words: number
     lines: number
@@ -41,6 +64,7 @@ export interface RecoverySnapshot {
   markdown: string
   title: string
   timestamp: number
+  saved_at?: string
 }
 
 export interface EditorSettings {
@@ -56,6 +80,8 @@ export interface EditorSettings {
   autosave: boolean
   autosaveInterval: number // in seconds
   showLineNumbers: boolean
+  wrapCodeBlocks: boolean
+  showFormatBar: boolean
 }
 
 export interface SearchMatch {
@@ -67,4 +93,11 @@ export interface SearchResult {
   path: string
   name: string
   matches: SearchMatch[]
+}
+
+export interface WorkspaceStats {
+  workspace_path: string
+  file_count: number
+  folder_count: number
+  total_bytes: number
 }

@@ -1,14 +1,31 @@
-import type { FileNode, FileDocument, RecentFile, RecoverySnapshot, SearchResult } from '@shared/types'
+import type {
+  FileNode,
+  FileDocument,
+  RecentFile,
+  RecoverySnapshot,
+  SearchResult,
+  WorkspaceStats
+} from '@shared/types'
 
 const API_BASE = '/api'
+
+export interface ExternalFilePayload {
+  name: string
+  content: string
+  external_uri?: string
+}
 
 declare global {
   interface Window {
     AndroidBridge?: {
       getWorkspacePath(): string
+      getWorkspaceStats(): string
+      hasStoragePermission(): boolean
+      requestStoragePermission(): void
       listFiles(dirSubpath: string): string
       readFile(subpath: string): string
       writeFile(subpath: string, content: string): string
+      saveExternalUri(uriStr: string, fallbackFilename: string, content: string): string
       createItem(subpath: string, isDir: boolean, content: string): string
       renameItem(oldSubpath: string, newSubpath: string): string
       deleteItem(subpath: string): string
@@ -17,8 +34,15 @@ declare global {
       saveImageBase64(filename: string, base64: string): string
       exportFile(filename: string, content: string): string
       printPage(): void
+      printHtml(title: string, fullHtml: string): void
       shareDocument(filename: string, content: string, mimeType: string): void
-      sharePdf(title: string): void
+      sharePdf(title: string, fullHtml?: string): void
+      consumePendingExternalFile(): string
+      getRecoverySnapshots(): string
+      saveRecoverySnapshot(docId: string, pathname: string, markdown: string, title: string): void
+      deleteRecoverySnapshot(docId: string): void
+      clearRecoverySnapshots(): void
+      setSystemBarColors(bgColorHex: string, isDark: boolean): void
       showToast(message: string): void
     }
   }
@@ -50,29 +74,27 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  // Workspace and File Management
   async getWorkspace(): Promise<{ workspace_path: string; tree: FileNode[] }> {
     if (window.AndroidBridge) {
-      try {
-        const workspace_path = window.AndroidBridge.getWorkspacePath()
-        const treeStr = window.AndroidBridge.listFiles('')
-        const tree: FileNode[] = JSON.parse(treeStr || '[]')
-        return { workspace_path, tree }
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to get workspace')
-      }
+      const workspace_path = window.AndroidBridge.getWorkspacePath()
+      const treeStr = window.AndroidBridge.listFiles('')
+      const tree: FileNode[] = JSON.parse(treeStr || '[]')
+      return { workspace_path, tree }
     }
     return request('/workspace')
   },
 
+  async getWorkspaceStats(): Promise<WorkspaceStats> {
+    if (window.AndroidBridge?.getWorkspaceStats) {
+      return JSON.parse(window.AndroidBridge.getWorkspaceStats() || '{}')
+    }
+    return request('/workspace/stats')
+  },
+
   async getFiles(dir?: string): Promise<FileNode[]> {
     if (window.AndroidBridge) {
-      try {
-        const treeStr = window.AndroidBridge.listFiles(dir || '')
-        return JSON.parse(treeStr || '[]')
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to list files')
-      }
+      const treeStr = window.AndroidBridge.listFiles(dir || '')
+      return JSON.parse(treeStr || '[]')
     }
     const query = dir ? `?dir=${encodeURIComponent(dir)}` : ''
     return request(`/files${query}`)
@@ -80,28 +102,20 @@ export const api = {
 
   async readFile(path: string): Promise<FileDocument> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.readFile(path)
-        const res = JSON.parse(resStr)
-        if (res.error) throw new Error(res.error)
-        return res
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to read file')
-      }
+      const resStr = window.AndroidBridge.readFile(path)
+      const res = JSON.parse(resStr)
+      if (res.error) throw new Error(res.error)
+      return res
     }
     return request(`/files/read?path=${encodeURIComponent(path)}`)
   },
 
   async writeFile(path: string, content: string): Promise<{ success: boolean; path: string }> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.writeFile(path, content)
-        const res = JSON.parse(resStr)
-        if (res.error || res.success === false) throw new Error(res.error || 'Failed to save file')
-        return { success: true, path: res.path || path }
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to write file')
-      }
+      const resStr = window.AndroidBridge.writeFile(path, content)
+      const res = JSON.parse(resStr)
+      if (res.error || res.success === false) throw new Error(res.error || 'Failed to save file')
+      return { success: true, path: res.path || path }
     }
     return request('/files/write', {
       method: 'POST',
@@ -109,16 +123,56 @@ export const api = {
     })
   },
 
+  async writeExternalFile(
+    externalUri: string,
+    fallbackFilename: string,
+    content: string
+  ): Promise<{ success: boolean; saved_in_place: boolean; path?: string }> {
+    if (window.AndroidBridge?.saveExternalUri) {
+      const resStr = window.AndroidBridge.saveExternalUri(externalUri, fallbackFilename, content)
+      const res = JSON.parse(resStr)
+      if (res.error || res.success === false) {
+        throw new Error(res.error || 'Failed to save document')
+      }
+      return {
+        success: true,
+        saved_in_place: !!res.saved_in_place,
+        path: res.path
+      }
+    }
+    const created = await this.writeFile(fallbackFilename, content)
+    return { success: true, saved_in_place: false, path: created.path }
+  },
+
+  async importFile(file: File): Promise<FileDocument> {
+    if (window.AndroidBridge) {
+      const text = await file.text()
+      await this.writeFile(file.name, text)
+      return { path: file.name, name: file.name, content: text, size: file.size }
+    }
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await fetch(`${API_BASE}/files/import`, {
+      method: 'POST',
+      body: formData
+    })
+    if (!response.ok) {
+      const errTxt = await response.text()
+      let msg = errTxt
+      try {
+        msg = JSON.parse(errTxt).detail || errTxt
+      } catch {}
+      throw new Error(msg)
+    }
+    return response.json()
+  },
+
   async createItem(path: string, is_dir = false, content = ''): Promise<{ success: boolean; path: string }> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.createItem(path, is_dir, content)
-        const res = JSON.parse(resStr)
-        if (res.error || res.success === false) throw new Error(res.error || 'Failed to create item')
-        return { success: true, path: res.path || path }
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to create item')
-      }
+      const resStr = window.AndroidBridge.createItem(path, is_dir, content)
+      const res = JSON.parse(resStr)
+      if (res.error || res.success === false) throw new Error(res.error || 'Failed to create item')
+      return { success: true, path: res.path || path }
     }
     return request('/files/create', {
       method: 'POST',
@@ -128,14 +182,10 @@ export const api = {
 
   async renameItem(old_path: string, new_path: string): Promise<{ success: boolean; old_path: string; new_path: string }> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.renameItem(old_path, new_path)
-        const res = JSON.parse(resStr)
-        if (res.error || res.success === false) throw new Error(res.error || 'Failed to rename item')
-        return { success: true, old_path: res.old_path || old_path, new_path: res.new_path || new_path }
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to rename item')
-      }
+      const resStr = window.AndroidBridge.renameItem(old_path, new_path)
+      const res = JSON.parse(resStr)
+      if (res.error || res.success === false) throw new Error(res.error || 'Failed to rename item')
+      return { success: true, old_path: res.old_path || old_path, new_path: res.new_path || new_path }
     }
     return request('/files/rename', {
       method: 'POST',
@@ -145,14 +195,10 @@ export const api = {
 
   async deleteItem(path: string): Promise<{ success: boolean }> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.deleteItem(path)
-        const res = JSON.parse(resStr)
-        if (res.error || res.success === false) throw new Error(res.error || 'Failed to delete item')
-        return { success: true }
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to delete item')
-      }
+      const resStr = window.AndroidBridge.deleteItem(path)
+      const res = JSON.parse(resStr)
+      if (res.error || res.success === false) throw new Error(res.error || 'Failed to delete item')
+      return { success: true }
     }
     return request(`/files/delete?path=${encodeURIComponent(path)}`, {
       method: 'DELETE'
@@ -161,17 +207,12 @@ export const api = {
 
   async searchWorkspace(q: string): Promise<SearchResult[]> {
     if (window.AndroidBridge) {
-      try {
-        const resStr = window.AndroidBridge.searchWorkspace(q)
-        return JSON.parse(resStr || '[]')
-      } catch (err: any) {
-        throw new Error(err.message || 'Failed to search')
-      }
+      const resStr = window.AndroidBridge.searchWorkspace(q)
+      return JSON.parse(resStr || '[]')
     }
     return request(`/files/search?q=${encodeURIComponent(q)}`)
   },
 
-  // Recent files
   async getRecentFiles(limit = 15): Promise<RecentFile[]> {
     if (window.AndroidBridge) {
       try {
@@ -185,32 +226,25 @@ export const api = {
   },
 
   async addRecentFile(path: string): Promise<void> {
-    if (window.AndroidBridge) {
-      return
-    }
+    if (window.AndroidBridge) return
     await request('/files/recent', {
       method: 'POST',
       body: JSON.stringify({ path })
     })
   },
 
-  // Image Upload
   async uploadImage(file: File, docDir?: string): Promise<{ success: boolean; url: string; filename: string }> {
     if (window.AndroidBridge) {
-      try {
-        const reader = new FileReader()
-        const base64Data = await new Promise<string>((resolve, reject) => {
-          reader.onload = () => resolve(reader.result as string)
-          reader.onerror = reject
-          reader.readAsDataURL(file)
-        })
-        const ext = file.name.includes('.') ? file.name.substring(file.name.lastIndexOf('.')) : '.png'
-        const filename = `image_${Date.now()}${ext}`
-        window.AndroidBridge.saveImageBase64(filename, base64Data)
-        return { success: true, url: base64Data, filename }
-      } catch (err: any) {
-        throw new Error(`Failed to upload image: ${err.message}`)
-      }
+      const reader = new FileReader()
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(reader.result as string)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
+      const ext = file.name.includes('.') ? file.name.substring(file.name.lastIndexOf('.')) : '.png'
+      const filename = `image_${Date.now()}${ext}`
+      window.AndroidBridge.saveImageBase64(filename, base64Data)
+      return { success: true, url: base64Data, filename }
     }
 
     const formData = new FormData()
@@ -229,12 +263,11 @@ export const api = {
     return response.json()
   },
 
-  // Recovery
   async getRecoverySnapshots(): Promise<RecoverySnapshot[]> {
-    if (window.AndroidBridge) {
+    if (window.AndroidBridge?.getRecoverySnapshots) {
       try {
-        const raw = localStorage.getItem('marktext_recovery_snapshots')
-        return raw ? JSON.parse(raw) : []
+        const str = window.AndroidBridge.getRecoverySnapshots()
+        return JSON.parse(str || '[]')
       } catch {
         return []
       }
@@ -243,25 +276,8 @@ export const api = {
   },
 
   async saveRecovery(id: string, pathname: string, markdown: string, title?: string): Promise<void> {
-    if (window.AndroidBridge) {
-      try {
-        const raw = localStorage.getItem('marktext_recovery_snapshots')
-        const list: RecoverySnapshot[] = raw ? JSON.parse(raw) : []
-        const existing = list.findIndex(s => s.id === id)
-        const snapshot: RecoverySnapshot = {
-          id,
-          pathname,
-          markdown,
-          title: title || pathname || 'Untitled',
-          saved_at: new Date().toISOString()
-        }
-        if (existing >= 0) {
-          list[existing] = snapshot
-        } else {
-          list.push(snapshot)
-        }
-        localStorage.setItem('marktext_recovery_snapshots', JSON.stringify(list))
-      } catch {}
+    if (window.AndroidBridge?.saveRecoverySnapshot) {
+      window.AndroidBridge.saveRecoverySnapshot(id, pathname, markdown, title || pathname || 'Untitled.md')
       return
     }
     await request('/recovery', {
@@ -272,14 +288,15 @@ export const api = {
 
   async deleteRecovery(id: string): Promise<void> {
     if (window.AndroidBridge) {
-      try {
-        const raw = localStorage.getItem('marktext_recovery_snapshots')
-        if (raw) {
-          const list: RecoverySnapshot[] = JSON.parse(raw)
-          const filtered = list.filter(s => s.id !== id)
-          localStorage.setItem('marktext_recovery_snapshots', JSON.stringify(filtered))
-        }
-      } catch {}
+      if (id === 'all') {
+        window.AndroidBridge.clearRecoverySnapshots?.()
+      } else {
+        window.AndroidBridge.deleteRecoverySnapshot?.(id)
+      }
+      return
+    }
+    if (id === 'all') {
+      await request('/recovery', { method: 'DELETE' })
       return
     }
     await request(`/recovery/${encodeURIComponent(id)}`, {
@@ -287,32 +304,46 @@ export const api = {
     })
   },
 
-  // Export
-  async exportHtml(title: string, htmlContent: string, theme = 'light'): Promise<Blob> {
-    const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;padding:24px;line-height:1.6;color:#333;background:#fff;max-width:800px;margin:0 auto;}</style></head><body>${htmlContent}</body></html>`
+  consumePendingExternalFile(): ExternalFilePayload | null {
+    if (window.AndroidBridge?.consumePendingExternalFile) {
+      try {
+        const raw = window.AndroidBridge.consumePendingExternalFile()
+        if (!raw) return null
+        return JSON.parse(raw)
+      } catch {
+        return null
+      }
+    }
+    return null
+  },
+
+  async exportHtml(title: string, htmlDocument: string, theme = 'light'): Promise<Blob> {
     if (window.AndroidBridge) {
-      window.AndroidBridge.exportFile(`${title}.html`, fullHtml)
-      return new Blob([fullHtml], { type: 'text/html' })
+      window.AndroidBridge.exportFile(`${title}.html`, htmlDocument)
+      return new Blob([htmlDocument], { type: 'text/html' })
     }
     const response = await fetch(`${API_BASE}/export/html`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, html_content: htmlContent, theme })
+      body: JSON.stringify({ title, html_content: htmlDocument, theme })
     })
     if (!response.ok) throw new Error('Failed to export HTML')
     return response.blob()
   },
 
-  async exportPdf(title: string, htmlContent: string, theme = 'light'): Promise<string> {
-    const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;padding:24px;line-height:1.6;color:#333;background:#fff;}@media print{@page{margin:15mm;}}</style></head><body>${htmlContent}</body></html>`
+  async exportPdf(title: string, htmlDocument: string, theme = 'light'): Promise<string> {
     if (window.AndroidBridge) {
-      window.AndroidBridge.printPage()
-      return fullHtml
+      if (typeof window.AndroidBridge.printHtml === 'function') {
+        window.AndroidBridge.printHtml(title, htmlDocument)
+      } else {
+        window.AndroidBridge.printPage()
+      }
+      return htmlDocument
     }
     const response = await fetch(`${API_BASE}/export/pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, html_content: htmlContent, theme })
+      body: JSON.stringify({ title, html_content: htmlDocument, theme })
     })
     if (!response.ok) throw new Error('Failed to export PDF')
     return response.text()
@@ -328,10 +359,7 @@ export const api = {
       try {
         const file = new File([content], filename, { type: mimeType })
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: filename
-          })
+          await navigator.share({ files: [file], title: filename })
           return
         }
       } catch (err: any) {
@@ -339,7 +367,6 @@ export const api = {
       }
     }
 
-    // Fallback: download the file
     const blob = new Blob([content], { type: mimeType })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -351,22 +378,18 @@ export const api = {
     URL.revokeObjectURL(url)
   },
 
-  async sharePdf(title: string, htmlContent: string): Promise<void> {
+  async sharePdf(title: string, htmlDocument: string): Promise<void> {
     if (window.AndroidBridge) {
-      window.AndroidBridge.sharePdf(title)
+      window.AndroidBridge.sharePdf(title, htmlDocument)
       return
     }
 
-    // Web fallback: open print dialog
-    const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;padding:24px;line-height:1.6;color:#333;background:#fff;}@media print{@page{margin:15mm;}}</style></head><body>${htmlContent}</body></html>`
     const printWin = window.open('', '_blank')
     if (printWin) {
-      printWin.document.write(fullHtml)
+      printWin.document.write(htmlDocument)
       printWin.document.close()
       printWin.focus()
-      setTimeout(() => {
-        printWin.print()
-      }, 500)
+      setTimeout(() => printWin.print(), 500)
     } else {
       window.print()
     }

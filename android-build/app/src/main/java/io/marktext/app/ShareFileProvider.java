@@ -10,10 +10,10 @@ import android.provider.OpenableColumns;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Locale;
 
 public class ShareFileProvider extends ContentProvider {
     public static final String AUTHORITY = "io.marktext.app.shareprovider";
-    public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY);
 
     @Override
     public boolean onCreate() {
@@ -24,28 +24,34 @@ public class ShareFileProvider extends ContentProvider {
         if (uri == null || uri.getPath() == null) {
             throw new FileNotFoundException("Null URI");
         }
-        String path = uri.getPath();
-        if (path.startsWith("/")) {
-            path = path.substring(1);
+        String rawPath = uri.getPath();
+        while (rawPath.startsWith("/")) {
+            rawPath = rawPath.substring(1);
         }
 
-        // 1. Check in cache directory
+        // Prevent traversal out of app cache/external dirs
         File cacheDir = getContext().getCacheDir();
-        File file = new File(cacheDir, path);
-        if (file.exists()) {
-            return file;
+        String safeName = new File(rawPath).getName();
+        File cacheCandidate = new File(cacheDir, safeName);
+        if (cacheCandidate.exists()) {
+            return cacheCandidate;
         }
 
-        // 2. Check in external files
+        File shareSubdir = new File(cacheDir, "share");
+        File shareCandidate = new File(shareSubdir, safeName);
+        if (shareCandidate.exists()) {
+            return shareCandidate;
+        }
+
         File extDir = getContext().getExternalFilesDir(null);
         if (extDir != null) {
-            File candidate = new File(extDir, path);
-            if (candidate.exists()) {
-                return candidate;
+            File extCandidate = new File(extDir, safeName);
+            if (extCandidate.exists()) {
+                return extCandidate;
             }
         }
 
-        return file;
+        return cacheCandidate;
     }
 
     @Override
@@ -62,7 +68,7 @@ public class ShareFileProvider extends ContentProvider {
                 if (OpenableColumns.DISPLAY_NAME.equals(col)) {
                     row[i] = file.getName();
                 } else if (OpenableColumns.SIZE.equals(col)) {
-                    row[i] = file.length();
+                    row[i] = file.exists() ? file.length() : 0L;
                 } else {
                     row[i] = null;
                 }
@@ -77,10 +83,10 @@ public class ShareFileProvider extends ContentProvider {
         if (uri == null) return "application/octet-stream";
         String name = uri.getLastPathSegment();
         if (name != null) {
-            String lower = name.toLowerCase();
+            String lower = name.toLowerCase(Locale.ROOT);
             if (lower.endsWith(".md") || lower.endsWith(".markdown")) {
                 return "text/markdown";
-            } else if (lower.endsWith(".txt")) {
+            } else if (lower.endsWith(".txt") || lower.endsWith(".text")) {
                 return "text/plain";
             } else if (lower.endsWith(".pdf")) {
                 return "application/pdf";

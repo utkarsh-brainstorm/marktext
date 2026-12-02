@@ -1,6 +1,6 @@
 :root {
-  --titleBarHeight: 48px;
-  --editorAreaWidth: 750px;
+  --titleBarHeight: 50px;
+  --editorAreaWidth: 800px;
 
   --themeColor: rgba(33, 181, 111, 1);
   --themeColor90: rgba(33, 181, 111, 0.9);
@@ -24,11 +24,11 @@
   --editorColor30: #b3b3b3;
   --editorColor10: #e6e6e6;
   --editorColor04: #f7f7f7;
-  --editorBgColor: rgba(255, 255, 255, 1);
+  --editorBgColor: #ffffff;
   --deleteColor: #ff6969;
   --iconColor: #6b737b;
-  --codeBgColor: #d8d8d869;
-  --codeBlockBgColor: rgba(0, 0, 0, 0.03);
+  --codeBgColor: rgba(128, 128, 128, 0.12);
+  --codeBlockBgColor: rgba(0, 0, 0, 0.04);
   --footnoteBgColor: rgba(0, 0, 0, 0.03);
   --inputBgColor: rgba(0, 0, 0, 0.06);
   --focusColor: var(--themeColor);
@@ -48,7 +48,7 @@
   --buttonPrimaryFontColor: #ffffff;
   --buttonPrimaryBgColor: var(--themeColor);
   --buttonPrimaryBorder: none;
-  --buttonPrimaryShadow: 0 0 8px 0 rgba(0, 0, 0, 0.1);
+  --buttonPrimaryShadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
   --buttonPrimaryBgColorHover: var(--buttonPrimaryBgColor);
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
@@ -56,7 +56,7 @@
   --buttonPrimaryBgColorActive: var(--buttonPrimaryBgColor);
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
-  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(13, 91, 55, 0.5), 0 0 0 1px var(--themeColor);
+  --buttonPrimaryFocusShadow: 0 0 0 2px var(--themeColor30);
   --tableBorderColor: #e5e5e5;
 
   --headingColor: var(--editorColor80);
@@ -74,99 +74,72 @@
   --emColor: var(--editorColor);
   --listMarkerColor: var(--editorColor50);
 
-  --sideBarColor: rgba(0, 0, 0, 0.6);
+  --sideBarColor: rgba(0, 0, 0, 0.7);
   --sideBarIconColor: var(--iconColor);
-  --sideBarTitleColor: rgba(0, 0, 0, 1);
-  --sideBarTextColor: rgba(0, 0, 0, 0.4);
-  --sideBarBgColor: rgba(242, 242, 242, 0.9);
-  --sideBarItemHoverBgColor: rgba(0, 0, 0, 0.03);
-  --itemBgColor: rgba(255, 255, 255, 0.6);
+  --sideBarTitleColor: rgba(0, 0, 0, 0.9);
+  --sideBarTextColor: rgba(0, 0, 0, 0.55);
+  --sideBarBgColor: #f4f5f7;
+  --sideBarItemHoverBgColor: rgba(0, 0, 0, 0.05);
+  --itemBgColor: rgba(255, 255, 255, 0.75);
 
-  --floatFontColor: rgba(0, 0, 0, 0.6);
-  --floatBgColor: #fff;
-  --floatHoverColor: rgba(0, 0, 0, 0.04);
-  --floatBorderColor: rgba(0, 0, 0, 0.1);
-  --floatShadow:
-    rgba(15, 15, 15, 0.03) 0px 0px 0px 1px, rgba(15, 15, 15, 0.04) 0px 3px 6px,
-    rgba(15, 15, 15, 0.05) 0px 9px 24px;
-  --maskColor: rgba(232, 232, 232, 0.8);
+  --floatFontColor: rgba(0, 0, 0, 0.75);
+  --floatBgColor: #ffffff;
+  --floatHoverColor: rgba(0, 0, 0, 0.05);
+  --floatBorderColor: rgba(0, 0, 0, 0.12);
+  --floatShadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --maskColor: rgba(0, 0, 0, 0.45);
 
-  --notificationPrimaryColor: #ffffff;
-  --notificationPrimaryBg: var(--themeColor);
-  --notificationInfoColor: #ffffff;
-  --notificationInfoBg: #909399;
-  --notificationWarningColor: #ffffff;
-  --notificationWarningBg: #ff8800;
-  --notificationErrorColor: #ffffff;
-  --notificationErrorBg: #ff6969;
-
-  /* App Frame & Responsive UI Variables */
-  --titleBarBgColor: var(--sideBarBgColor, #f8f9fa);
-  --titleBarTextColor: var(--sideBarColor, var(--editorColor, #333333));
-  --tabBarBgColor: var(--sideBarBgColor, #f0f2f5);
-  --tabTextColor: var(--sideBarTextColor, #666666);
+  /* Unified App Chrome Variables (overridden seamlessly by active theme in preferences.ts) */
+  --titleBarBgColor: var(--sideBarBgColor);
+  --titleBarTextColor: var(--editorColor);
+  --tabBarBgColor: var(--sideBarBgColor);
+  --tabTextColor: var(--sideBarTextColor);
   --tabHoverBgColor: rgba(128, 128, 128, 0.12);
-  --tabActiveBgColor: var(--editorBgColor, #ffffff);
-  --tabActiveTextColor: var(--editorColor, #111111);
-  --sideBarNavBg: rgba(0, 0, 0, 0.05);
-  --borderColor: rgba(128, 128, 128, 0.2);
-  --cardBgColor: var(--sideBarBgColor, #f8f9fa);
-  --primaryColor: var(--themeColor, #409eff);
+  --tabActiveBgColor: var(--editorBgColor);
+  --tabActiveTextColor: var(--editorColor);
+  --sideBarNavBg: rgba(128, 128, 128, 0.08);
+  --borderColor: rgba(128, 128, 128, 0.22);
+  --cardBgColor: var(--sideBarBgColor);
+  --primaryColor: var(--themeColor, #4d78cc);
 }
 
 html.dark {
   color-scheme: dark;
-  --titleBarBgColor: var(--sideBarBgColor, #21252b);
-  --titleBarTextColor: var(--sideBarTitleColor, var(--editorColor, #abb2bf));
-  --tabBarBgColor: #1b1e23;
-  --tabTextColor: #8b949e;
   --tabHoverBgColor: rgba(255, 255, 255, 0.08);
-  --tabActiveBgColor: var(--editorBgColor, #282c34);
-  --tabActiveTextColor: var(--editorColor, #abb2bf);
-  --sideBarNavBg: #181a1f;
-  --sideBarBgColor: #21252b;
-  --borderColor: rgba(255, 255, 255, 0.12);
-  --iconColor: rgba(255, 255, 255, 0.7);
-  --cardBgColor: #21252b;
-  --el-bg-color: #21252b;
-  --el-bg-color-overlay: #282c34;
-  --el-text-color-primary: #abb2bf;
-  --el-text-color-regular: #8b949e;
+  --sideBarNavBg: rgba(0, 0, 0, 0.18);
+  --borderColor: rgba(255, 255, 255, 0.11);
+  --iconColor: rgba(255, 255, 255, 0.72);
+  --el-bg-color: var(--sideBarBgColor, #21252b);
+  --el-bg-color-overlay: var(--floatBgColor, #282c34);
+  --el-text-color-primary: var(--editorColor, #abb2bf);
+  --el-text-color-regular: var(--editorColor60, #8b949e);
   --el-border-color: rgba(255, 255, 255, 0.14);
-  --el-border-color-light: rgba(255, 255, 255, 0.08);
-  --el-fill-color-blank: #282c34;
+  --el-border-color-light: rgba(255, 255, 255, 0.09);
+  --el-fill-color-blank: var(--editorBgColor, #282c34);
 }
 
 html.light {
   color-scheme: light;
-  --titleBarBgColor: #f8f9fa;
-  --titleBarTextColor: #333333;
-  --tabBarBgColor: #eef0f3;
-  --tabTextColor: #555555;
   --tabHoverBgColor: rgba(0, 0, 0, 0.06);
-  --tabActiveBgColor: var(--editorBgColor, #ffffff);
-  --tabActiveTextColor: #111111;
-  --sideBarNavBg: #e5e7eb;
-  --sideBarBgColor: #f8f9fa;
-  --borderColor: rgba(0, 0, 0, 0.12);
+  --sideBarNavBg: rgba(0, 0, 0, 0.045);
+  --borderColor: rgba(0, 0, 0, 0.11);
   --iconColor: rgba(0, 0, 0, 0.65);
-  --cardBgColor: #f8f9fa;
-  --el-bg-color: #ffffff;
-  --el-bg-color-overlay: #ffffff;
-  --el-text-color-primary: #303133;
-  --el-text-color-regular: #606266;
-  --el-border-color: #dcdfe6;
+  --el-bg-color: var(--sideBarBgColor, #ffffff);
+  --el-bg-color-overlay: var(--floatBgColor, #ffffff);
+  --el-text-color-primary: var(--editorColor80, #303133);
+  --el-text-color-regular: var(--editorColor60, #606266);
+  --el-border-color: rgba(0, 0, 0, 0.14);
 }
 
-/* Custom minimal, easy to use scrollbar across all platforms */
+/* Native accessible scrollbars for drawers, lists & dialogs (main editor uses CustomScrollbar) */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(128, 128, 128, 0.45) transparent;
 }
 
 ::-webkit-scrollbar {
-  width: 5px !important;
-  height: 5px !important;
+  width: 9px !important;
+  height: 9px !important;
   background: transparent !important;
 }
 
@@ -176,21 +149,34 @@ html.light {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.35) !important;
+  background: rgba(128, 128, 128, 0.42) !important;
   border-radius: 999px !important;
-  transition: background 0.2s ease;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
 }
 
 ::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:active {
-  background: rgba(128, 128, 128, 0.65) !important;
+  background: rgba(128, 128, 128, 0.72) !important;
+  border: 1px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+/* Main editor viewport uses our interactive CustomScrollbar component */
+.muya-editor-wrapper::-webkit-scrollbar,
+.source-editor-wrapper .CodeMirror-scroll::-webkit-scrollbar {
+  width: 0 !important;
+  display: none !important;
+}
+.muya-editor-wrapper,
+.source-editor-wrapper .CodeMirror-scroll {
+  scrollbar-width: none;
 }
 
 :focus {
   outline: none;
 }
 
-/* Unstyled button for existing clickable layouts. Icon-only buttons need an aria-label. */
 .plain-button {
   display: inline-flex;
   align-items: center;
@@ -204,15 +190,10 @@ html.light {
   cursor: pointer;
 }
 
-/* The `:focus` reset above leaves keyboard users without an indicator. The ring
-   uses the side bar title colour rather than `--focusColor`: the default,
-   Ayu Light and Everforest Light accents sit at about 2.4–2.8:1 against their
-   backgrounds, under the 3:1 that WCAG 1.4.11 asks of a focus indicator, while
-   the title colour clears it in every bundled theme. */
 .plain-button:focus-visible {
-  outline: 2px solid var(--sideBarTitleColor);
+  outline: 2px solid var(--themeColor);
   outline-offset: -2px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 html,
@@ -225,8 +206,8 @@ body {
   max-height: 100%;
   box-sizing: border-box;
   overflow: hidden;
-  background: transparent !important;
-  caret-color: var(--editorColor);
+  background-color: var(--editorBgColor, #282c34) !important;
+  caret-color: var(--themeColor, var(--editorColor));
 }
 
 .icon {
@@ -243,279 +224,60 @@ body {
   white-space: nowrap;
 }
 
-.el-tooltip__popper {
-  background: var(--floatBgColor);
-  color: var(--sideBarColor);
-  box-shadow: 0 4px 8px 0 var(--floatBorderColor);
-  border: solid 1px var(--floatBorderColor);
+/* Element Plus unified theming */
+.el-dialog,
+.el-dialog.ag-dialog-table,
+.el-message-box {
+  border-radius: 14px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32) !important;
+  border: 1px solid var(--borderColor) !important;
+  background-color: var(--cardBgColor, var(--floatBgColor)) !important;
+  color: var(--editorColor) !important;
 }
 
-.el-tooltip__popper[data-popper-placement^='left'] .popper__arrow {
-  border-left-color: #303133;
-}
-.el-tooltip__popper[data-popper-placement^='top'] .popper__arrow {
-  border-top-color: #303133;
-}
-.el-tooltip__popper[data-popper-placement^='right'] .popper__arrow {
-  border-right-color: #303133;
-}
-.el-tooltip__popper[data-popper-placement^='bottom'] .popper__arrow {
-  border-bottom-color: #303133;
+.el-dialog__title,
+.el-message-box__title {
+  color: var(--editorColor80, var(--editorColor)) !important;
+  font-weight: 700 !important;
 }
 
-.el-button:hover,
-.el-button--primary:hover {
-  border-color: unset;
-}
-.el-button:active,
-.el-button--primary:active {
-  border-color: unset;
-}
-.el-button:focus,
-.el-button--primary:focus {
-  border-color: unset;
+.el-dialog__body,
+.el-message-box__content {
+  color: var(--editorColor) !important;
 }
 
-.el-slider__button {
-  border-color: var(--themeColor);
+.el-input__wrapper,
+.el-select__wrapper {
+  background-color: var(--editorBgColor) !important;
+  box-shadow: 0 0 0 1px var(--borderColor) inset !important;
 }
 
-.el-slider__bar {
-  background-color: var(--themeColor);
+.el-input__inner,
+.el-select__selected-item {
+  color: var(--editorColor) !important;
+}
+
+.el-radio__label {
+  color: var(--editorColor) !important;
 }
 
 .el-radio__input.is-checked .el-radio__inner {
-  border-color: var(--themeColor);
-  background-color: var(--themeColor);
+  border-color: var(--themeColor) !important;
+  background-color: var(--themeColor) !important;
 }
 
-.el-radio__input.is-checked + .el-radio__label {
-  color: var(--editorColor);
-}
-
-.el-dialog,
-.el-dialog.ag-dialog-table {
-  border-radius: 8px;
-  box-shadow: 0 4px 8px 0 var(--floatBorderColor);
-  border: solid 1px var(--floatBorderColor);
-  background-color: var(--floatBgColor);
-}
-.el-dialog__header {
-  position: relative;
-  display: block;
-  padding: 8px 6px;
-}
-
-input.el-input__inner {
-  background: var(--inputBgColor);
-  border: 1px solid var(--editorColor10);
-  color: var(--editorColor80);
-}
-
-.el-input.is-focus .el-input__wrapper,
-.el-input__wrapper.is-focus {
-  box-shadow: 0 0 0 1px var(--themeColor) inset;
-}
-
-.input-focus-border:has(> input:focus):not(.error) {
-  border-color: var(--themeColor);
-}
-
-.mu-image-selector .input-container input:focus,
-.mu-table-picker .footer input:focus {
-  box-shadow: 0 0 0 1px var(--themeColor) inset;
-}
-
-.el-input-number.is-controls-right span.el-input-number__decrease,
-.el-input-number.is-controls-right span.el-input-number__increase {
-  background: var(--buttonBgColor);
-  border-left: none;
-  color: var(--editorColor80);
-}
-
-.el-input-number.is-controls-right span.el-input-number__increase {
-  border-bottom: none;
-}
-
-.el-tabs__nav-wrap::after {
-  background: var(--editorColor04);
-}
-
-div.el-tabs__item {
-  color: var(--editorColor);
-}
-
-div.el-tab-pane {
-  color: var(--editorColor);
-  font-size: 14px;
-}
-
-.ag-dialog-table .dialog-title svg {
-  width: 1.5em;
-  height: 1.5em;
-}
-
-.ag-underdevelop {
-  opacity: 0.3;
-  pointer-events: none;
-  cursor: not-allowed;
-}
-
-.button,
-.muya-button,
 .el-button {
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--buttonFontColor);
-  background: var(--buttonBgColor);
-  border: var(--buttonBorder);
-  border-radius: 5px;
-  box-shadow: var(--buttonShadow);
-  padding: 7px 14px;
-}
-.button:hover,
-.muya-button:hover,
-.el-button:hover {
-  color: var(--buttonFontColorHover);
-  background: var(--buttonBgColorHover);
-  border: var(--buttonBorderHover);
-}
-.button:active,
-.muya-button:active,
-.el-button:active {
-  color: var(--buttonFontColorActive);
-  background: var(--buttonBgColorActive);
-  border: var(--buttonBorderActive);
-}
-.button:focus,
-.muya-button:focus,
-.el-button:focus {
-  outline: none;
-  border: var(--buttonFocusBorder);
+  border-radius: 8px !important;
+  font-weight: 600 !important;
 }
 
-.button-primary,
-.muya-button-primary,
 .el-button--primary {
-  cursor: pointer;
-  text-decoration: none;
-  color: var(--buttonPrimaryFontColor);
-  background: var(--buttonPrimaryBgColor);
-  border: var(--buttonPrimaryBorder);
-  border-radius: 5px;
-  box-shadow: var(--buttonPrimaryShadow);
-  padding: 7px 14px;
-}
-.button-primary:hover,
-.muya-button-primary:hover,
-.el-button--primary:hover {
-  color: var(--buttonPrimaryFontColorHover);
-  background: var(--buttonPrimaryBgColorHover);
-  border: var(--buttonPrimaryBorderHover);
-}
-.button-primary:active,
-.muya-button-primary:active,
-.el-button--primary:active {
-  color: var(--buttonPrimaryFontColorActive);
-  background: var(--buttonPrimaryBgColorActive);
-  border: var(--buttonPrimaryBorderActive);
-}
-button.button-primary:not(.custom):focus,
-.button-primary:focus,
-.muya-button-primary:focus,
-.el-button--primary:focus {
-  outline: none;
-  border: var(--buttonPrimaryFocusBorder);
-  box-shadow: var(--buttonPrimaryFocusShadow);
+  background-color: var(--themeColor, #4d78cc) !important;
+  border-color: var(--themeColor, #4d78cc) !important;
+  color: #ffffff !important;
 }
 
-.button.disabled,
-.button[disabled],
-.muya-button.disabled,
-.muya-button[disabled],
-.el-button.disabled,
-.el-button[disabled],
-.button-primary.disabled,
-.button-primary[disabled],
-.el-button--primary.disabled,
-.el-button--primary[disabled] {
-  cursor: not-allowed !important;
-  opacity: 0.65 !important;
-  box-shadow: none !important;
-}
-
-.button.small,
-.muya-button.small,
-.el-button.small,
-.button-primary.small,
-.muya-button-primary.small,
-.el-button--primary.small {
-  padding: 5px 8px;
-}
-.button.tiny,
-.muya-button.tiny,
-.el-button.tiny,
-.button-primary.tiny,
-.muya-button-primary.tiny,
-.el-button--primary.tiny {
-  font-size: 13px;
-  padding: 4px 7px;
-}
-
-.button-group {
-  /* Remove space between buttons */
-  font-size: 0;
-}
-.button-group > button:first-child:not(:last-child) {
-  border-bottom-right-radius: 0;
-  border-top-right-radius: 0;
-  margin-left: 0;
-  border-right: none;
-}
-.button-group > button:not(:first-child):not(:last-child) {
-  border-radius: 0;
-  margin-left: 0;
-  margin-right: 0;
-  border-right: none;
-}
-.button-group > button:last-child:not(:first-child) {
-  border-bottom-left-radius: 0;
-  border-top-left-radius: 0;
-  margin-right: 0;
-}
-
-.el-button,
-.el-button--primary {
-  padding: 7px 14px;
-}
-.el-button:focus {
-  background-color: var(--buttonBgColor);
-}
-.el-button--primary:focus {
-  background-color: var(--buttonPrimaryBgColor);
-}
-.el-button.is-disabled,
-.el-button.is-disabled:focus,
-.el-button.is-disabled:hover {
-  color: var(--buttonFontColor);
-  background: var(--buttonBgColor);
-  border: var(--buttonBorder);
-  box-shadow: none;
-}
-.el-button--primary.is-disabled,
-.el-button--primary.is-disabled:focus,
-.el-button--primary.is-disabled:hover {
-  color: var(--buttonPrimaryFontColor);
-  background: var(--buttonPrimaryBgColor);
-  border: var(--buttonPrimaryBorder);
-  box-shadow: none;
-}
-
-.el-tabs__active-bar {
-  background-color: var(--themeColor);
-}
-
-/* Global Android / Mobile Screen Optimizations */
+/* Global Android & Mobile Safe Containment */
 *, *::before, *::after {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -524,10 +286,10 @@ button.button-primary:not(.custom):focus,
 @media (max-width: 768px) {
   .el-dialog,
   .el-dialog.ag-dialog-table {
-    width: 94vw !important;
-    max-width: 94vw !important;
+    width: 92vw !important;
+    max-width: 92vw !important;
     margin: 16px auto !important;
-    border-radius: 10px !important;
+    border-radius: 14px !important;
   }
 
   .el-message-box {
@@ -536,17 +298,18 @@ button.button-primary:not(.custom):focus,
   }
 
   .el-dialog__body {
-    padding: 14px 12px !important;
+    padding: 14px 16px !important;
   }
 
-  /* Keep Muya popups and floating toolbars within screen bounds */
+  .mu-float-wrapper,
   .mu-float,
   .mu-base-float {
-    max-width: 94vw !important;
+    max-width: calc(100vw - 16px) !important;
+    border-radius: 10px !important;
   }
 }
 
-/* Universal simple typography across all themes (no rainbow headings) */
+/* Universal monochromatic clean typography across all themes */
 .mu-container h1,
 .mu-container h2,
 .mu-container h3,
@@ -579,29 +342,23 @@ button.button-primary:not(.custom):focus,
 .mu-container strong,
 .mu-editor strong,
 .muya-container strong {
-  color: inherit !important;
+  color: var(--strongColor, inherit) !important;
   font-weight: 700 !important;
 }
 
-/* Math formula sizing and vertical placement - perfectly aligns baseline with text */
-.katex {
-  font-size: 1.03em !important;
-  line-height: 1 !important;
-  vertical-align: -0.1em !important;
+/* Clean Code Block background safety without text-shadow artifacts */
+.mu-code-block,
+pre.mu-code-block,
+pre.mu-code-block code {
+  text-shadow: none !important;
 }
 
-.katex-display {
-  font-size: 1.12em !important;
-  margin: 0.6em 0 !important;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-/* Fix inline math hovering above text line - make it sit flush on the baseline */
+/* Clean Inline & Display Math: proportional 1.03em scale & locked baseline (no compounding!) */
 .mu-math,
 .mu-hide.mu-math,
 span.mu-math {
   display: inline !important;
+  font-size: 1em !important;
   vertical-align: baseline !important;
   line-height: inherit !important;
 }
@@ -616,15 +373,29 @@ span.mu-math-render {
   max-width: none !important;
 }
 
+.katex {
+  font-size: 1.03em !important;
+  line-height: 1 !important;
+  vertical-align: -0.08em !important;
+}
+
 .mu-math .katex,
 .mu-math-render .katex,
 .mu-inline-math .katex,
 .mu-inline-rule .katex {
   display: inline-block !important;
   font-size: 1.03em !important;
-  vertical-align: -0.1em !important;
+  vertical-align: -0.08em !important;
   line-height: 1 !important;
   white-space: nowrap !important;
+}
+
+.katex-display {
+  font-size: 1.1em !important;
+  margin: 0.6em 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }
 
 .katex .katex-html,
@@ -634,7 +405,6 @@ span.mu-math-render {
 }
 
 .mu-math-block .mu-math-preview .katex-display {
-  font-size: 1.12em !important;
-  margin: 0.5em 0 !important;
+  font-size: 1.1em !important;
+  margin: 0.45em 0 !important;
 }
-

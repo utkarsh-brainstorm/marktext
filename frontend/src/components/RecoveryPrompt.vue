@@ -3,7 +3,7 @@
     <div class="recovery-content">
       <span class="recovery-icon">⚠️</span>
       <span class="recovery-msg">
-        Found {{ editorStore.recoverySnapshots.length }} unsaved draft{{ editorStore.recoverySnapshots.length > 1 ? 's' : '' }} from an earlier session:
+        Recovered {{ editorStore.recoverySnapshots.length }} unsaved draft{{ editorStore.recoverySnapshots.length > 1 ? 's' : '' }}:
         <b>{{ snapshotNames }}</b>
       </span>
     </div>
@@ -43,42 +43,47 @@ function dismiss() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #fdf6ec;
-  border-bottom: 1px solid #faecd8;
-  color: #e6a23c;
-  padding: 8px 16px;
-  font-size: 13px;
-  z-index: 100;
+  flex-wrap: wrap;
+  gap: 8px;
+  background-color: color-mix(in srgb, #e6a23c 15%, var(--titleBarBgColor, #24282f));
+  border-bottom: 1px solid color-mix(in srgb, #e6a23c 35%, transparent);
+  color: var(--editorColor, #abb2bf);
+  padding: 8px 14px;
+  font-size: 12.5px;
+  z-index: 95;
 }
 
 .recovery-content {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
 .recovery-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .restore-btn {
   background: #e6a23c;
-  color: #fff;
+  color: #1f1f1f;
   border: none;
-  padding: 4px 12px;
-  border-radius: 4px;
+  padding: 5px 12px;
+  border-radius: 7px;
   font-size: 12px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .dismiss-btn {
   background: transparent;
-  color: #909399;
-  border: 1px solid #dcdfe6;
-  padding: 4px 10px;
-  border-radius: 4px;
+  color: var(--editorColor60);
+  border: 1px solid var(--borderColor);
+  padding: 5px 10px;
+  border-radius: 7px;
   font-size: 12px;
   cursor: pointer;
 }
