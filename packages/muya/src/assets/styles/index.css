@@ -359,6 +359,7 @@ body {
 .mu-container .mu-copy-success {
     visibility: visible;
     opacity: 1;
+    border-color: var(--theme-color) !important;
 }
 
 .mu-editor .mu-content {

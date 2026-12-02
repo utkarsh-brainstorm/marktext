@@ -10,7 +10,7 @@
       <div class="about-header">
         <img :src="logoUrl" alt="MarkText" class="about-logo-img" />
         <h3>MarkText</h3>
-        <p class="version">Version 2.0.0 · Android &amp; Web</p>
+        <p class="version">Version 2.0.1 · Android &amp; Web</p>
       </div>
 
       <p class="description">

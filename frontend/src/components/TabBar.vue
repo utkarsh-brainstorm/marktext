@@ -37,6 +37,8 @@ const editorStore = useEditorStore()
 .tab-bar-container {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   background-color: var(--tabBarBgColor, #f5f6f8);
   border-bottom: 1px solid var(--borderColor, #e5e6e8);
   user-select: none;
@@ -130,7 +132,6 @@ const editorStore = useEditorStore()
   color: var(--tabActiveTextColor, #111111);
 }
 
-:global(.is-android-app) .tab-bar-container,
 @media (max-width: 768px) {
   .tab-bar-container {
     height: 32px;

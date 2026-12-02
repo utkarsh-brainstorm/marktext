@@ -4,7 +4,6 @@ import type { CodeContentState, TState } from '../../../state/types';
 import type { Nullable } from '../../../types';
 import type CodeBlock from './index';
 import { fromEvent } from 'rxjs';
-import copyIcon from '../../../assets/icons/copy/2.png';
 import { CopyType } from '../../../clipboard/types';
 import { LINE_NUMBERS_ROWS_CLASS, lineNumbersWrapperHTML } from '../../../utils/codeBlockLineNumbers';
 import { showCopyFeedback } from '../../../utils/copyFeedback';
@@ -18,17 +17,37 @@ const debug = logger('code:');
 function renderCopyButton(i18n: I18n) {
     const selector = 'button.mu-code-copy';
     const iconVnode = h(
-        'i.icon',
-        h(
-            'i.icon-inner',
-            {
-                style: {
-                    'background': `url(${copyIcon}) no-repeat`,
-                    'background-size': '100%',
-                },
+        'svg.mu-code-copy-icon',
+        {
+            attrs: {
+                'viewBox': '0 0 24 24',
+                'width': '16',
+                'height': '16',
+                'fill': 'none',
+                'stroke': 'currentColor',
+                'stroke-width': '2',
+                'stroke-linecap': 'round',
+                'stroke-linejoin': 'round',
+                'aria-hidden': 'true',
             },
-            '',
-        ),
+        },
+        [
+            h('rect', {
+                attrs: {
+                    x: '9',
+                    y: '9',
+                    width: '13',
+                    height: '13',
+                    rx: '2',
+                    ry: '2',
+                },
+            }),
+            h('path', {
+                attrs: {
+                    d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+                },
+            }),
+        ],
     );
 
     return h(
@@ -49,6 +68,7 @@ class Code extends Parent {
     public override parent: Nullable<CodeBlock> = null;
     // Code is reused by frontmatter, math and diagrams; only actual code blocks get line numbers.
     private readonly _withLineNumbers: boolean;
+    public readonly isCodeBlock: boolean;
     // Cached reference to the gutter wrapper so CodeBlockContent.update() does
     // not pay a querySelector on every keystroke.
     public lineNumbersWrapper: HTMLElement | null = null;
@@ -79,6 +99,7 @@ class Code extends Parent {
         this.classList = ['mu-code'];
         this.attributes = { spellcheck: 'false' };
         this._withLineNumbers = withLineNumbers;
+        this.isCodeBlock = withLineNumbers;
         this.createDomNode();
         this._createCopyNode();
         this._listen();

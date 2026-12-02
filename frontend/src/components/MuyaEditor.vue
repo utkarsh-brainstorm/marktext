@@ -4,7 +4,8 @@
     :class="{
       'typewriter-mode': preferencesStore.settings.typewriterMode,
       'focus-mode': preferencesStore.settings.focusMode,
-      'mu-code-wrap': preferencesStore.settings.wrapCodeBlocks
+      'mu-code-wrap': preferencesStore.settings.wrapCodeBlocks,
+      'is-android-view': isAndroidView
     }"
     :style="{
       fontSize: preferencesStore.settings.fontSize + 'px',
@@ -19,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch, nextTick, markRaw } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick, markRaw } from 'vue'
 import {
   Muya,
   CodeBlockLanguageSelector,
@@ -89,6 +90,55 @@ const preferencesStore = usePreferencesStore()
 const containerRef = ref<HTMLDivElement | null>(null)
 let muyaInstance: any = null
 let isLocalChange = false
+
+const isAndroidView = computed(() => {
+  return (
+    !!(window as any).AndroidBridge ||
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  )
+})
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    const bridge = (window as any).AndroidBridge
+    if (bridge && typeof bridge.copyToClipboard === 'function') {
+      const ok = !!bridge.copyToClipboard(text)
+      if (ok) {
+        ElMessage.success({ message: 'Code copied', duration: 1300 })
+        return true
+      }
+    }
+  } catch {}
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text)
+      ElMessage.success({ message: 'Code copied', duration: 1300 })
+      return true
+    }
+  } catch {}
+
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    ta.style.top = '0'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    if (ok) {
+      ElMessage.success({ message: 'Code copied', duration: 1300 })
+    }
+    return ok
+  } catch {
+    return false
+  }
+}
 
 async function handleImageUpload(image: any): Promise<string> {
   try {
@@ -179,7 +229,8 @@ onMounted(() => {
       vegaTheme: preferencesStore.isDarkTheme ? 'dark' : 'vox',
       sequenceTheme: 'simple',
       plantumlServer: 'https://www.plantuml.com/plantuml',
-      imageAction: handleImageUpload
+      imageAction: handleImageUpload,
+      clipboardWriteText: copyTextToClipboard
     })
   )
 
@@ -392,10 +443,12 @@ defineExpose({
 <style scoped>
 .muya-editor-wrapper {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 20px 28px;
+  padding: 16px clamp(14px, 3vw, 32px);
   box-sizing: border-box;
   background-color: var(--editorBgColor, #282c34);
   color: var(--editorColor, #abb2bf);
@@ -405,10 +458,13 @@ defineExpose({
 }
 
 .muya-container {
-  max-width: 860px;
+  width: 100%;
+  max-width: min(920px, 100%);
+  min-width: 0;
   margin: 0 auto;
   min-height: 100%;
   padding-bottom: 30vh;
+  box-sizing: border-box;
 }
 
 .typewriter-mode .muya-container {
@@ -417,6 +473,11 @@ defineExpose({
 
 /* Muya Container & Responsive Typography */
 :deep(.mu-container) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100% !important;
+  margin: 0 auto;
+  padding: 8px clamp(18px, 3.2vw, 42px) 34vh clamp(24px, 4vw, 48px);
   font-size: calc(16px * var(--canvas-zoom, 1));
 }
 
@@ -490,19 +551,16 @@ defineExpose({
   border-radius: 8px;
 }
 
-/* Android & Small Screen Layout Refinements */
-:global(body.is-android) .muya-editor-wrapper,
-:global(.is-android-app) .muya-editor-wrapper {
-  padding: 10px 14px 10px 12px !important;
+/* Android & Small Screen Layout Refinements (strictly scoped to .muya-editor-wrapper!) */
+.muya-editor-wrapper.is-android-view {
+  padding: 8px 14px 8px 10px !important;
 }
 
-:global(body.is-android) .muya-container,
-:global(body.is-android) :deep(.mu-container),
-:global(.is-android-app) .muya-container,
-:global(.is-android-app) :deep(.mu-container) {
-  padding: 4px 12px 42vh 12px !important;
+.muya-editor-wrapper.is-android-view .muya-container,
+.muya-editor-wrapper.is-android-view :deep(.mu-container) {
+  padding: 4px 10px 42vh 12px !important;
   margin: 0 auto !important;
-  max-width: 100% !important;
+  max-width: min(920px, 100%) !important;
   width: 100% !important;
   --mu-font-size: calc(14px * var(--canvas-zoom, 1)) !important;
   --mu-line-height: 1.5 !important;
@@ -510,25 +568,20 @@ defineExpose({
   line-height: 1.5 !important;
 }
 
-:global(body.is-android) :deep(.mu-editor),
-:global(.is-android-app) :deep(.mu-editor) {
+.muya-editor-wrapper.is-android-view :deep(.mu-editor) {
   font-size: calc(14px * var(--canvas-zoom, 1)) !important;
   line-height: 1.5 !important;
 }
 
-:global(body.is-android) :deep(.mu-container p),
-:global(body.is-android) :deep(.mu-container li),
-:global(body.is-android) :deep(.mu-container blockquote),
-:global(.is-android-app) :deep(.mu-container p),
-:global(.is-android-app) :deep(.mu-container li),
-:global(.is-android-app) :deep(.mu-container blockquote) {
+.muya-editor-wrapper.is-android-view :deep(.mu-container p),
+.muya-editor-wrapper.is-android-view :deep(.mu-container li),
+.muya-editor-wrapper.is-android-view :deep(.mu-container blockquote) {
   font-size: calc(14px * var(--canvas-zoom, 1)) !important;
   line-height: 1.5 !important;
   margin: 0.36em 0 !important;
 }
 
-:global(body.is-android) :deep(.mu-code-block),
-:global(.is-android-app) :deep(.mu-code-block) {
+.muya-editor-wrapper.is-android-view :deep(.mu-code-block) {
   --mu-code-pad-y: 10px;
   --mu-code-pad-x: 10px;
   font-size: calc(12px * var(--canvas-zoom, 1)) !important;
@@ -537,10 +590,8 @@ defineExpose({
   line-height: 1.45 !important;
 }
 
-:global(body.is-android) :deep(.mu-code-block.mu-line-numbers),
-:global(body.is-android) :deep(.mu-code-block:has(.mu-line-numbers-rows)),
-:global(.is-android-app) :deep(.mu-code-block.mu-line-numbers),
-:global(.is-android-app) :deep(.mu-code-block:has(.mu-line-numbers-rows)) {
+.muya-editor-wrapper.is-android-view :deep(.mu-code-block.mu-line-numbers),
+.muya-editor-wrapper.is-android-view :deep(.mu-code-block:has(.mu-line-numbers-rows)) {
   padding-left: 3.35em !important;
 }
 

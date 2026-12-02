@@ -86,6 +86,8 @@ const editorStore = useEditorStore()
 .quick-format-bar {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   height: 44px;
   padding: 0 8px;
   background-color: var(--titleBarBgColor, #24282f);

@@ -341,7 +341,7 @@
             <span class="card-icon">ℹ️</span>
             <div class="card-text">
               <div class="card-title">About &amp; Storage Permissions</div>
-              <div class="card-subtitle">MarkText v2.0.0 &amp; Android folder config</div>
+              <div class="card-subtitle">MarkText v2.0.1 &amp; Android folder config</div>
             </div>
           </button>
         </div>

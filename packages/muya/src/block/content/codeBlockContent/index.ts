@@ -191,6 +191,9 @@ class CodeBlockContent extends Content {
         }
 
         this._updateLineNumbers(text);
+        if (this.parent?.copyButton) {
+            this.parent.copyButton.hidden = !this.parent.isCodeBlock || !text;
+        }
         // Re-render the math/diagram/html preview too; undo/redo reaches this
         // block only through update(), not inputHandler (#1632).
         this._updatePreviewIfHave(text);
@@ -244,6 +247,9 @@ class CodeBlockContent extends Content {
         );
         this.text = text;
 
+        if (this.parent?.copyButton) {
+            this.parent.copyButton.hidden = !this.parent.isCodeBlock || !text;
+        }
         this._updatePreviewIfHave(text);
 
         this.setCursor(start!.offset, end!.offset, true);

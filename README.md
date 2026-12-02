@@ -1,4 +1,4 @@
-# MarkText (v2.0.0)
+# MarkText (v2.0.1)
 
 <p align="center">
   <img src="android-build/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" alt="MarkText Logo" width="96" height="96" />
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.0-blue.svg" alt="Version: 2.0.0" />
+  <img src="https://img.shields.io/badge/Version-2.0.1-blue.svg" alt="Version: 2.0.1" />
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Linux%20%7C%20Web-green.svg" alt="Platforms" />
   <img src="https://img.shields.io/badge/Engine-Muya%20WYSIWYG-orange.svg" alt="Muya Engine" />
@@ -21,7 +21,7 @@
 
 ## 📖 Overview
 
-**MarkText v2.0.0** is a redesigned, fast client-server and standalone native Android fork of [marktext/marktext](https://github.com/marktext/marktext) powered by the original [Muya](https://github.com/marktext/muya) WYSIWYG engine.
+**MarkText v2.0.1** is a redesigned, fast client-server and standalone native Android fork of [marktext/marktext](https://github.com/marktext/marktext) powered by the original [Muya](https://github.com/marktext/muya) WYSIWYG engine, fitted cleanly edge-to-edge across phones, tablets, and desktop screens.
 
 Maintained by **Utkarsh Yadav** ([@utkarsh-brainstorm](https://github.com/utkarsh-brainstorm)).
 
@@ -31,7 +31,7 @@ Maintained by **Utkarsh Yadav** ([@utkarsh-brainstorm](https://github.com/utkars
 
 ### ✍️ WYSIWYG & Source Editing
 - **Real-Time WYSIWYG Canvas**: Muya engine with inline & display KaTeX math formulas (`1.03em` baseline-locked rendering), GitHub Alerts, task lists, footnotes, diagrams (Mermaid, Vega-Lite, PlantUML, Flowchart, Sequence), and horizontally scrollable responsive tables.
-- **Crisp Syntax-Highlighted Code Blocks**: Clean non-overlapping line-number gutters matched with dark/light PrismJS stylesheets.
+- **Crisp Syntax-Highlighted Code Blocks**: Clean non-overlapping line-number gutters matched with dark/light PrismJS stylesheets and an always-accessible top-right Copy button backed by native Android clipboard integration.
 - **Quick Format Bar**: Collapsible mobile-first accessory bar (`H1`, `H2`, **B**, *I*, `</>`, `$x$`, `$$`, `{ }`, `☑`, `•`, `❝`, `⊞`, `🔗`, `Rich / Source`).
 - **Source Code Mode**: CodeMirror editor synchronized seamlessly with all themes.
 

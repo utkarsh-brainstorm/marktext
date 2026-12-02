@@ -146,6 +146,7 @@ async function handleSave() {
   position: relative;
   flex-shrink: 0;
   width: 100%;
+  min-width: 0;
 }
 
 .left-section {
@@ -295,6 +296,44 @@ async function handleSave() {
   }
   .app-name {
     font-size: 15px;
+  }
+}
+
+@media (max-width: 370px) {
+  .header-bar-container {
+    padding: 0 8px;
+  }
+  .left-section {
+    gap: 4px;
+  }
+  .brand {
+    gap: 5px;
+    padding: 2px 4px;
+  }
+  .app-logo-img {
+    width: 22px;
+    height: 22px;
+  }
+  .app-name {
+    font-size: 13.5px;
+  }
+  .right-section {
+    gap: 2px;
+  }
+  .icon-btn {
+    width: 33px;
+    height: 34px;
+  }
+  .zoom-controls {
+    height: 32px;
+  }
+  .zoom-btn {
+    width: 27px;
+    height: 26px;
+  }
+  .save-btn {
+    width: 34px;
+    height: 34px;
   }
 }
 </style>

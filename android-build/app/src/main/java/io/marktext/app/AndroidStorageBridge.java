@@ -2,6 +2,8 @@ package io.marktext.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -819,6 +821,18 @@ public class AndroidStorageBridge {
         if (context instanceof MainActivity) {
             ((MainActivity) context).updateSystemBarColors(bgColorHex, isDark);
         }
+    }
+
+    @JavascriptInterface
+    public boolean copyToClipboard(String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("MarkText Code", text != null ? text : ""));
+                return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
     }
 
     @JavascriptInterface
