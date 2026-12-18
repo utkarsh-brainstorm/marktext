@@ -25,6 +25,7 @@ import { ChangeSource } from '../types';
 import { deepClone, hasPick, isHTMLElement } from '../utils';
 import { getBlock } from '../utils/dom';
 import logger from '../utils/logger';
+import { hasMarkdownSyntax } from '../utils/paste';
 import { isIndentShortcut, isTabKey } from '../utils/tab';
 import { attachDragDropImageHandlers } from './dragDropImage';
 import { TextDrag } from './dragDropText';
@@ -362,6 +363,8 @@ export class Editor {
             }
             if (this._muya.isReadOnly || this._isComposing)
                 return;
+            if (event instanceof InputEvent && this._handleBeforeInputPaste(event))
+                return;
             this.transactions.flush();
             this._inputSelection = this.selection.getSelectionState();
         }, true);
@@ -440,6 +443,46 @@ export class Editor {
                 }
             }
         });
+    }
+
+    private _handleBeforeInputPaste(event: InputEvent): boolean {
+        const anchor = this.selection.getTextSelection()?.anchor.block;
+        if (
+            anchor
+            && (anchor.blockName === 'codeblock.content'
+                || anchor.blockName === 'language-input'
+                || anchor.blockName === 'table.cell.content')
+        ) {
+            return false;
+        }
+
+        if (event.inputType === 'insertFromPaste') {
+            if (event.dataTransfer) {
+                event.preventDefault();
+                void this.clipboard.pasteFromDataTransfer(event.dataTransfer);
+                return true;
+            }
+            if (typeof event.data === 'string' && event.data.length > 0) {
+                event.preventDefault();
+                void this.clipboard.pasteMarkdown(event.data);
+                return true;
+            }
+            return false;
+        }
+
+        if (
+            (event.inputType === 'insertText' || event.inputType === 'insertReplacementText')
+            && event.cancelable
+            && typeof event.data === 'string'
+            && event.data.length >= 2
+            && (/\n|\r/.test(event.data) || hasMarkdownSyntax(event.data))
+        ) {
+            event.preventDefault();
+            void this.clipboard.pasteMarkdown(event.data);
+            return true;
+        }
+
+        return false;
     }
 
     private _isContentEvent(event: Event): boolean {

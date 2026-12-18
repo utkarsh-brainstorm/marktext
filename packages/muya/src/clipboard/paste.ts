@@ -14,7 +14,7 @@ import { atxHeadingBody, splitAtxHeading } from '../state/headings';
 import HtmlToMarkdown from '../state/htmlToMarkdown';
 import { MarkdownToState } from '../state/markdownToState';
 import { isAnyListState, isParagraphState, markdownListMarker } from '../state/types';
-import { getClipboardImageFile, getCopyTextType, isHttpUrl, isStandaloneTableHtml, normalizePastedHTML } from '../utils/paste';
+import { getClipboardImageFile, getCopyTextType, isHttpUrl, isStandaloneTableHtml, normalizePastedHTML, normalizePastedMarkdownText, shouldPreferMarkdownPlainText } from '../utils/paste';
 import { pasteClipboardImage, readClipboardImage } from './image';
 import { hasMarkdownSource } from './markdownSource';
 import { mergePasteIntoHeading } from './mergePasteIntoHeading';
@@ -515,11 +515,15 @@ function applyNormalizedPaste(
     text: string,
     html: string,
     pasteType: PasteType,
+    fallbackCursor?: ReturnType<Content['getCursor']>,
 ): void {
     const { bulletListMarker } = clipboard.muya.options;
     const copyType = getCopyTextType(html, text, pasteType);
 
-    const { start, end } = anchorBlock.getCursor()!;
+    const cursor = anchorBlock.getCursor() ?? fallbackCursor;
+    if (!cursor)
+        return;
+    const { start, end } = cursor;
     const { text: content } = anchorBlock;
     const wrapperBlock = anchorBlock.getAnchor();
     const ctx: IPasteContext = {
@@ -532,18 +536,20 @@ function applyNormalizedPaste(
     };
 
     if (/html|text/.test(copyType)) {
-        const markdown
-            = copyType === 'html' && anchorBlock.blockName !== 'codeblock.content'
-                ? new HtmlToMarkdown({ bulletListMarker }).generate(html)
-                : text;
-
-        // Even a single pasted line can introduce block syntax such as a heading or list.
         const isLiteralAnchor
             = anchorBlock.blockName === 'language-input'
                 || anchorBlock.blockName === 'table.cell.content'
                 || anchorBlock.blockName === 'codeblock.content';
 
+        const rawMarkdown
+            = copyType === 'html' && anchorBlock.blockName !== 'codeblock.content'
+                ? new HtmlToMarkdown({ bulletListMarker }).generate(html)
+                : text;
+
         const isPlainInlineSpaces = /^ +$/.test(text);
+        const markdown = (!isLiteralAnchor && !isPlainInlineSpaces && copyType === 'text')
+            ? normalizePastedMarkdownText(rawMarkdown)
+            : rawMarkdown;
 
         if (isLiteralAnchor || isPlainInlineSpaces)
             applyLiteralPaste(clipboard, ctx, isPlainInlineSpaces ? text : markdown);
@@ -568,8 +574,13 @@ async function applyTextPaste(
     const { pasteType } = data;
     // Preserve source provenance before synthetic URL/table HTML promotion.
     const hasClipboardHtml = html !== '';
-    if (text.length > 0 && hasMarkdownSource(html))
+    if (
+        text.length > 0
+        && (hasMarkdownSource(html)
+            || (pasteType === PasteType.NORMAL && shouldPreferMarkdownPlainText(html, text)))
+    ) {
         html = '';
+    }
 
     // Firefox can supply a pasted URL without HTML.
     if (isHttpUrl(text) && !html) {
@@ -585,20 +596,27 @@ async function applyTextPaste(
 
     const cursorBeforeNormalize = anchorBlock.getCursor();
 
-    html = await normalizePastedHTML(html, {
-        fetchLinkHtml: clipboard.muya.options.fetchLinkHtml,
-        resolveLinkTitles: pasteType === PasteType.NORMAL,
-        preserveBareUrlLinks: hasClipboardHtml
-            && cursorBeforeNormalize != null
-            && shouldPreserveBareUrlLinkForPaste(
-                text,
-                anchorBlock.text,
-                cursorBeforeNormalize.start,
-                cursorBeforeNormalize.end,
-            ),
-    });
-    if (!clipboard.muya.isReadOnly && clipboard.muya.isBlockInDocument(anchorBlock) && anchorBlock.getCursor())
-        clipboard.muya.transact(() => applyNormalizedPaste(clipboard, anchorBlock, text, html, pasteType));
+    if (html) {
+        html = await normalizePastedHTML(html, {
+            fetchLinkHtml: clipboard.muya.options.fetchLinkHtml,
+            resolveLinkTitles: pasteType === PasteType.NORMAL,
+            preserveBareUrlLinks: hasClipboardHtml
+                && cursorBeforeNormalize != null
+                && shouldPreserveBareUrlLinkForPaste(
+                    text,
+                    anchorBlock.text,
+                    cursorBeforeNormalize.start,
+                    cursorBeforeNormalize.end,
+                ),
+        });
+    }
+    if (
+        !clipboard.muya.isReadOnly
+        && clipboard.muya.isBlockInDocument(anchorBlock)
+        && (anchorBlock.getCursor() ?? cursorBeforeNormalize)
+    ) {
+        clipboard.muya.transact(() => applyNormalizedPaste(clipboard, anchorBlock, text, html, pasteType, cursorBeforeNormalize));
+    }
 }
 
 async function pasteInternalImageText(clipboard: Clipboard, data: IPasteData): Promise<void> {
@@ -705,6 +723,35 @@ export function pasteSelection(
     const imageFile = getClipboardImageFile(event.clipboardData);
 
     return applyPaste(clipboard, { text, html, imageFile, pasteType: clipboard.pasteType, internalImage: readClipboardImage(html, text) });
+}
+
+export function pasteFromDataTransfer(
+    clipboard: Clipboard,
+    dataTransfer: DataTransfer,
+    rawText?: string,
+    rawHtml?: string,
+): Promise<void> {
+    const text = rawText ?? dataTransfer.getData('text/plain');
+    const html = rawHtml ?? dataTransfer.getData('text/html');
+    const imageFile = getClipboardImageFile(dataTransfer);
+
+    return applyPaste(clipboard, {
+        text,
+        html,
+        imageFile,
+        pasteType: clipboard.pasteType,
+        internalImage: readClipboardImage(html, text),
+    });
+}
+
+// Paste Markdown text through normal rendering (e.g. Android IME / beforeinput paste).
+export function pasteMarkdownText(clipboard: Clipboard, text: string): Promise<void> {
+    return applyPaste(clipboard, {
+        text,
+        html: '',
+        imageFile: null,
+        pasteType: PasteType.NORMAL,
+    });
 }
 
 // Treat the supplied text as Markdown source without synthesizing rich HTML.

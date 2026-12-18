@@ -216,6 +216,7 @@ onMounted(() => {
       frontMatter: true,
       footnote: true,
       math: true,
+      githubAlerts: true,
       superSubScript: true,
       texMathGfm: true,
       codeBlockLineNumbers: preferencesStore.settings.showLineNumbers,

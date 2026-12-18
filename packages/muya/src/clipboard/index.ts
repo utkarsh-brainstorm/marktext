@@ -7,7 +7,7 @@ import { classifyInputKind } from '../history';
 import { isClipboardEvent, isInputEvent, isKeyboardEvent } from '../utils';
 import { getBlockClipboardData, getClipboardData, writeClipboardData } from './copyData';
 import { cutSelection, deleteTableSelection, insertTextAtCursor } from './cut';
-import { pastePlainText, pasteSelection } from './paste';
+import { pasteFromDataTransfer, pasteMarkdownText, pastePlainText, pasteSelection } from './paste';
 import { pasteImageSrc } from './pasteImage';
 import { CopyType, PasteType } from './types';
 
@@ -69,16 +69,26 @@ class Clipboard {
     constructor(public muya: Muya) {}
 
     private _listen() {
-        const ownsEvent = () => {
+        const ownsEvent = (event?: Event) => {
             if (this.muya.hasFocus())
                 return true;
-            return this.muya.isReadOnly
-                && !document.activeElement?.matches('input, textarea, [contenteditable="true"]')
-                && this.muya.domNode.contains(document.getSelection()?.anchorNode ?? null);
+            const activeEl = document.activeElement;
+            if (
+                activeEl
+                && activeEl !== document.body
+                && activeEl !== document.documentElement
+                && !this.muya.domNode.contains(activeEl)
+                && activeEl.matches('input, textarea, [contenteditable]')
+            ) {
+                return false;
+            }
+            if (event?.target instanceof Node && this.muya.domNode.contains(event.target))
+                return true;
+            return this.muya.domNode.contains(document.getSelection()?.anchorNode ?? null);
         };
 
         const copyCutHandler = (event: Event) => {
-            if (!ownsEvent() || !isClipboardEvent(event))
+            if (!ownsEvent(event) || !isClipboardEvent(event))
                 return;
             event.preventDefault();
             event.stopPropagation();
@@ -96,7 +106,7 @@ class Clipboard {
         const keydownHandler = (event: Event) => {
             if (this.muya.isReadOnly)
                 return;
-            if (!ownsEvent() || !isKeyboardEvent(event))
+            if (!ownsEvent(event) || !isKeyboardEvent(event))
                 return;
             const { key, metaKey } = event;
 
@@ -135,7 +145,7 @@ class Clipboard {
         const beforeInputHandler = (event: Event) => {
             if (this.muya.isReadOnly)
                 return;
-            if (!ownsEvent() || !isInputEvent(event) || !event.cancelable)
+            if (!ownsEvent(event) || !isInputEvent(event) || !event.cancelable)
                 return;
 
             const replacement = crossBlockReplacement(event.inputType, event.data);
@@ -153,7 +163,7 @@ class Clipboard {
         };
 
         const pasteHandler = (event: Event) => {
-            if (ownsEvent() && isClipboardEvent(event))
+            if (ownsEvent(event) && isClipboardEvent(event))
                 this.pasteHandler(event);
         };
 
@@ -188,6 +198,18 @@ class Clipboard {
         if (!this.muya.canMutate)
             return Promise.resolve();
         return pasteSelection(this, event, rawText, rawHtml);
+    }
+
+    pasteFromDataTransfer(dataTransfer: DataTransfer): Promise<void> {
+        if (!this.muya.canMutate)
+            return Promise.resolve();
+        return pasteFromDataTransfer(this, dataTransfer);
+    }
+
+    pasteMarkdown(text: string): Promise<void> {
+        if (!this.muya.canMutate)
+            return Promise.resolve();
+        return pasteMarkdownText(this, text);
     }
 
     copyAsMarkdown() {

@@ -291,3 +291,105 @@ export function getCopyTextType(html: string, text: string, pasteType: PasteType
     else
         return getTextType(text);
 }
+
+/**
+ * Normalize clipboard plain text before Markdown parsing (CRLF -> LF, strip
+ * zero-width characters, and convert NBSP so indentation/markers lex cleanly).
+ */
+export function normalizePastedMarkdownText(text: string): string {
+    return text
+        .replace(/\r\n?/g, '\n')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\u00A0/g, ' ');
+}
+
+const MARKDOWN_BLOCK_SYNTAX_RES = [
+    /^[ \t]{0,3}#{1,6}[ \t]+\S/m,
+    /^[ \t]{0,3}(?:`{3,}|~{3,})/m,
+    /^[ \t]{0,3}>(?:[ \t]+\S|[ \t]*\[!)/m,
+    /^[ \t]{0,4}[-*+][ \t]+(?:\[[ xX]\][ \t]+)?\S/m,
+    /^[ \t]{0,4}\d{1,9}[.)][ \t]+\S/m,
+    /^[ \t]*\|[^\n]*\|[ \t]*\n[ \t]*\|[\s:|-]+\|/m,
+    /^\$\$[\s\S]*?\$\$/m,
+    /\$\$[^\n$]+\$\$/,
+    /^[ \t]{0,3}(?:---+|\*\*\*+|___+)[ \t]*$/m,
+    /^[^\n\s][^\n]*\n[ \t]*(?:={2,}|-{2,})[ \t]*$/m,
+];
+
+const MARKDOWN_INLINE_SYNTAX_RES = [
+    /\*\*(?=\S)[^\n*]+(?<=\S)\*\*/,
+    /__(?=\S)[^\n_]+(?<=\S)__/,
+    /~~(?=\S)[^\n~]+(?<=\S)~~/,
+    /`[^`\n]+`/,
+    /!?\[[^\]\n]+\]\([^\s)]+(?:\s+"[^"\n]*")?\)/,
+    /\$(?!\s)(?![\d.,]+(?:\s|$))[^\n$]+?(?<!\s)\$/,
+];
+
+/**
+ * Heuristic detector for Markdown syntax in plain clipboard text or IME commits.
+ */
+export function hasMarkdownSyntax(text: string): boolean {
+    if (!text)
+        return false;
+    const normalized = normalizePastedMarkdownText(text);
+    const trimmed = normalized.trim();
+    if (!trimmed)
+        return false;
+
+    for (const re of MARKDOWN_BLOCK_SYNTAX_RES) {
+        if (re.test(normalized))
+            return true;
+    }
+    for (const re of MARKDOWN_INLINE_SYNTAX_RES) {
+        if (re.test(normalized))
+            return true;
+    }
+    return false;
+}
+
+const RICH_SEMANTIC_HTML_SELECTOR = 'h1, h2, h3, h4, h5, h6, strong, b, em, i, u, s, del, ul, ol, li, blockquote, table, img, hr';
+const NON_MARKDOWN_CODE_LANG_REG = /\blanguage-(?!markdown\b|md\b|text\b|plaintext\b|txt\b)[a-z0-9_+-]+/i;
+
+/**
+ * Returns true when clipboard HTML is only a presentational or <pre>/<code>
+ * wrapper around Markdown source in `text/plain`, so parsing `text/plain` as
+ * Markdown preserves structure instead of turning it into raw/code text.
+ */
+export function shouldPreferMarkdownPlainText(html: string, text: string): boolean {
+    if (!html || !text)
+        return false;
+
+    const normalizedText = normalizePastedMarkdownText(text);
+    if (!hasMarkdownSyntax(normalizedText))
+        return false;
+
+    if (typeof DOMParser === 'undefined')
+        return false;
+
+    try {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const body = doc?.body;
+        if (!body)
+            return false;
+
+        if (body.querySelector(RICH_SEMANTIC_HTML_SELECTOR))
+            return false;
+
+        for (const anchor of Array.from(body.querySelectorAll('a[href]'))) {
+            const href = anchor.getAttribute('href') ?? '';
+            const label = (anchor.textContent ?? '').trim();
+            if (label && label !== href)
+                return false;
+        }
+
+        for (const codeNode of Array.from(body.querySelectorAll('pre, code'))) {
+            if (NON_MARKDOWN_CODE_LANG_REG.test(codeNode.className || ''))
+                return false;
+        }
+
+        return true;
+    }
+    catch {
+        return false;
+    }
+}

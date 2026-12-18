@@ -39,6 +39,7 @@ import { COLOR_SPAN_CLOSE_TAG, colorPropertyOf, colorSpanOpenTag, isColorStyleEm
 import { correctImageSrc, getImageInfo, imageToMarkdown, isImageToken } from '../../utils/image';
 import { minSpacesAfterMarker, parseListMarker, toListDelimiter } from '../../utils/listMarker';
 import logger from '../../utils/logger';
+import { hasMarkdownSyntax } from '../../utils/paste';
 
 interface IOffset {
     offset: number;
@@ -323,6 +324,71 @@ function collectColorSpans(
     }
 
     return out;
+}
+
+function isNativeLineBreak(node: Node): boolean {
+    if (!(node instanceof Element) || node.tagName !== 'BR')
+        return false;
+    return (
+        !node.classList.contains(CLASS_NAMES.MU_SOFT_LINE_BREAK)
+        && !node.classList.contains(CLASS_NAMES.MU_HARD_LINE_BREAK)
+        && !node.classList.contains(CLASS_NAMES.MU_TRAILING_BREAK)
+    );
+}
+
+function extractPastedDomText(node: Node, blackList: string[]): string {
+    if (node.nodeType === Node.TEXT_NODE)
+        return node.textContent ?? '';
+    if (!(node instanceof Element))
+        return '';
+    if (blackList.some(cls => node.classList.contains(cls)))
+        return '';
+    if (node.tagName === 'BR')
+        return node.classList.contains(CLASS_NAMES.MU_TRAILING_BREAK) ? '' : '\n';
+    if (node.classList.contains(CLASS_NAMES.MU_INLINE_IMAGE))
+        return getTextContent(node, blackList);
+
+    let out = '';
+    for (const child of Array.from(node.childNodes)) {
+        if (child instanceof Element && (child.tagName === 'DIV' || child.tagName === 'P')) {
+            if (out.length > 0 && !out.endsWith('\n'))
+                out += '\n';
+            const inner = child.childNodes.length === 1 && isNativeLineBreak(child.childNodes[0])
+                ? ''
+                : extractPastedDomText(child, blackList);
+            out += inner;
+            if (!out.endsWith('\n'))
+                out += '\n';
+        }
+        else {
+            out += extractPastedDomText(child, blackList);
+        }
+    }
+    return out;
+}
+
+function diffInsertedRange(prevText: string, nextText: string) {
+    let prefix = 0;
+    const minLen = Math.min(prevText.length, nextText.length);
+    while (prefix < minLen && prevText[prefix] === nextText[prefix])
+        prefix++;
+
+    let prevSuffix = prevText.length;
+    let nextSuffix = nextText.length;
+    while (
+        prevSuffix > prefix
+        && nextSuffix > prefix
+        && prevText[prevSuffix - 1] === nextText[nextSuffix - 1]
+    ) {
+        prevSuffix--;
+        nextSuffix--;
+    }
+
+    return {
+        prefix,
+        prevEnd: prevSuffix,
+        inserted: nextText.slice(prefix, nextSuffix),
+    };
 }
 
 class Format extends Content {
@@ -645,11 +711,38 @@ class Format extends Content {
         }
 
         const { domNode } = this;
-        const { start, end } = this.getCursor()!;
-        const textContent = getTextContent(domNode!, [
+        const blackList = [
             CLASS_NAMES.MU_MATH_RENDER,
             CLASS_NAMES.MU_RUBY_RENDER,
-        ]);
+        ];
+        const hasInjectedLineNodes = !!domNode?.querySelector(
+            `div, p, br:not(.${CLASS_NAMES.MU_SOFT_LINE_BREAK}):not(.${CLASS_NAMES.MU_HARD_LINE_BREAK}):not(.${CLASS_NAMES.MU_TRAILING_BREAK})`,
+        );
+        const extractedText = hasInjectedLineNodes
+            ? extractPastedDomText(domNode!, blackList).replace(/\n$/, '')
+            : getTextContent(domNode!, blackList);
+
+        if (this.blockName !== 'table.cell.content') {
+            const { prefix, prevEnd, inserted } = diffInsertedRange(this.text, extractedText);
+            const isImeOrDomPaste = inputType === 'insertFromPaste'
+                || (hasInjectedLineNodes && inserted.trim().length > 0)
+                || (/\n|\r/.test(inserted) && inserted.trim().length > 0)
+                || (inserted.length >= 3 && hasMarkdownSyntax(inserted));
+
+            if (isImeOrDomPaste && inserted.length > 0) {
+                const prevText = this.text;
+                this.text = prevText;
+                this.setCursor(prefix, prevEnd, true);
+                void this.muya.editor.clipboard.pasteMarkdown(inserted);
+                return;
+            }
+        }
+
+        const cursorInfo = this.getCursor();
+        if (!cursorInfo)
+            return;
+        const { start, end } = cursorInfo;
+        const textContent = extractedText;
         // Also counts the caret right after the `$` that closed the formula, so
         // typing `$$x$$` does not pair that `$` into `$$x$$$`.
         const isInInlineMath = !!this._checkCursorInTokenType(
